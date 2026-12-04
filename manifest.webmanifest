@@ -1,0 +1,29 @@
+{
+  "name": "Clinic Pay — Quarterly Installments",
+  "short_name": "Clinic Pay",
+  "description": "Offline iPhone PWA for tracking 360 Clinic and Jazibya Clinic quarterly installments, deposits, and payment dates.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1d1021",
+  "background_color": "#120914",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

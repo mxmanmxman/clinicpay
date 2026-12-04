@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="velvet">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#1d1021" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Clinic Pay" />
+  <meta name="application-name" content="Clinic Pay" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png" />
+  <title>Clinic Pay — Quarterly Installments</title>
+  <script>
+    try {
+      var t = JSON.parse(localStorage.getItem("clinicpay.theme") || "null");
+      if (t === "velvet" || t === "dark" || t === "light") {
+        document.documentElement.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.content = t === "velvet" ? "#1d1021" : t === "dark" ? "#111824" : "#ffffff";
+      }
+      var l = JSON.parse(localStorage.getItem("clinicpay.lang") || "null");
+      if (l === "ar" || l === "en") {
+        document.documentElement.setAttribute("lang", l);
+        document.documentElement.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+      }
+    } catch (e) {}
+  </script>
+<style>
+:root, :root[data-theme="light"] {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #f1f4f8;
+  --text: #0f172a;
+  --text-2: #475569;
+  --muted: #64748b;
+  --border: #d3dbe5;
+  --primary: #0b6e85;
+  --primary-ink: #ffffff;
+  --primary-soft: #dff1f6;
+  --amber: #a14a06;
+  --amber-soft: #fdf0d5;
+  --green: #047857;
+  --green-soft: #dbf5ea;
+  --red: #b91c1c;
+  --red-soft: #fde4e4;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.05);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #090d14;
+  --surface: #111824;
+  --surface-2: #182232;
+  --text: #edf2f7;
+  --text-2: #a7b4c6;
+  --muted: #7c8b9f;
+  --border: #253247;
+  --primary: #38bdf8;
+  --primary-ink: #041c2c;
+  --primary-soft: rgba(56, 189, 248, 0.15);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.13);
+  --green: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.13);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.14);
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  color-scheme: dark;
+}
+:root[data-theme="velvet"] {
+  --bg: #120914;
+  --surface: #1d1021;
+  --surface-2: #28172e;
+  --text: #f6ecf3;
+  --text-2: #cfb8c9;
+  --muted: #9a7e96;
+  --border: #3d2445;
+  --primary: #e06ca8;
+  --primary-ink: #1c0713;
+  --primary-soft: rgba(224, 108, 168, 0.16);
+  --amber: #f3c46b;
+  --amber-soft: rgba(243, 196, 107, 0.14);
+  --green: #4ade9a;
+  --green-soft: rgba(74, 222, 154, 0.13);
+  --red: #fb7185;
+  --red-soft: rgba(251, 113, 133, 0.15);
+  --shadow: 0 6px 22px rgba(5, 1, 8, 0.48), inset 0 1px 0 rgba(255, 220, 240, 0.06);
+  color-scheme: dark;
+}
+:root {
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, "Tahoma", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", Menlo, monospace;
+  --appbar-h: 56px;
+  --tabbar-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, h4 { margin: 0; line-height: 1.25; color: var(--text); }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.sr-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* App shell */
+.app-col { min-width: 0; }
+.appbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 6px;
+  height: calc(var(--appbar-h) + var(--safe-t));
+  padding: var(--safe-t) 10px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.appbar-title { flex: 1; min-width: 0; padding-inline-start: 4px; }
+.appbar-title b { display: block; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appbar-title small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -1px; }
+.icon-btn {
+  flex: none; width: 40px; height: 40px; border-radius: 12px;
+  display: inline-grid; place-items: center;
+  background: transparent; border: 0; color: var(--text);
+  position: relative;
+}
+.icon-btn:active { background: var(--surface-2); }
+.icon-btn svg { width: 21px; height: 21px; }
+
+.lang-pill, .status-pill, .user-pill {
+  flex: none; height: 32px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+  font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+}
+.user-pill { max-width: 124px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-pill.secondary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+.status-pill.ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
+
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--tabbar-h) + var(--safe-b));
+  padding-bottom: var(--safe-b);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.tabbar .brand { display: none; }
+.tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: 0; background: none; color: var(--muted);
+  font-size: 11px; font-weight: 600; text-decoration: none; min-width: 0; position: relative;
+}
+.tab .ico { display: grid; place-items: center; width: 52px; height: 30px; border-radius: 999px; position: relative; }
+.tab svg { width: 21px; height: 21px; }
+.tab[aria-current="page"] { color: var(--primary); }
+.tab[aria-current="page"] .ico { background: var(--primary-soft); }
+
+main#views {
+  padding: 16px 16px calc(var(--tabbar-h) + var(--safe-b) + 28px);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.view { display: none; }
+.view.active { display: block; animation: viewIn 0.16s ease-out; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 900px) {
+  .app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+  .tabbar {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 14px 12px; border-top: 0; border-inline-end: 1px solid var(--border);
+  }
+  .tabbar .brand { display: block; padding: 4px 10px 18px; }
+  .tab { flex-direction: row; justify-content: flex-start; gap: 10px; font-size: 15px; padding: 6px; border-radius: 12px; }
+  .tab .ico { width: 40px; height: 36px; }
+  .tab[aria-current="page"] { background: var(--primary-soft); }
+  .tab[aria-current="page"] .ico { background: transparent; }
+  main#views { padding: 24px 32px 48px; }
+}
+.brand-mark {
+  display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
+  background: var(--primary); color: var(--primary-ink); font-weight: 800; font-size: 15px;
+  vertical-align: middle; margin-inline-end: 8px;
+}
+.brand b { font-size: 16px; vertical-align: middle; }
+.brand small { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+/* Components */
+.stack { display: grid; gap: 16px; }
+.stack-sm { display: grid; gap: 10px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; box-shadow: var(--shadow);
+}
+.section-title {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin: 6px 2px 8px;
+}
+.section-title h2 { font-size: 18px; }
+.link-btn { color: var(--primary); font-weight: 600; font-size: 14px; background: none; border: 0; padding: 4px 0; }
+.muted { color: var(--muted); }
+.lead { color: var(--text-2); font-size: 14.5px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-weight: 650; font-size: 15px; text-decoration: none; text-align: center;
+}
+.btn:active { transform: translateY(1px); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn-primary { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
+.btn-green { background: var(--green-soft); color: var(--green); border-color: transparent; }
+.btn-amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.btn-danger { color: var(--red); border-color: rgba(251, 113, 133, 0.35); background: transparent; }
+.btn-sm { min-height: 36px; padding: 0 11px; font-size: 13px; border-radius: 10px; }
+.btn-block { width: 100%; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-row > .btn { flex: 1 1 130px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em;
+  background: var(--surface-2); color: var(--text-2); line-height: 1.3;
+}
+.badge-cyan { background: var(--primary-soft); color: var(--primary); }
+.badge-amber { background: var(--amber-soft); color: var(--amber); }
+.badge-emerald { background: var(--green-soft); color: var(--green); }
+.badge-red { background: var(--red-soft); color: var(--red); }
+
+.chips {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -16px; padding: 2px 16px 4px; -webkit-overflow-scrolling: touch;
+}
+.chips::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) { .chips { margin: 0; padding: 2px 0 4px; flex-wrap: wrap; } }
+.chip {
+  flex: none; min-height: 38px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+  font-weight: 650; font-size: 13px; white-space: nowrap;
+}
+.chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+
+.search-field { position: relative; }
+.search-field svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; color: var(--muted); pointer-events: none; }
+.search-field input { padding-inline-start: 42px !important; }
+[dir="rtl"] .search-field svg { left: auto; right: 14px; }
+
+input[type="search"], input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea {
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface); color: var(--text); font-size: 16px;
+}
+textarea { min-height: 74px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+.hero-card { background: var(--primary); color: var(--primary-ink); border: 0; }
+.hero-card h1 { color: inherit; font-size: 22px; margin-top: 2px; }
+.hero-card p { opacity: 0.92; font-size: 14px; margin: 6px 0 14px; }
+.hero-card .btn { background: var(--primary-ink); color: var(--primary); border: 0; }
+.hero-card .btn.ghost { background: transparent; color: var(--primary-ink); border: 1px solid currentColor; }
+:root[data-theme="dark"] .hero-card { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+:root[data-theme="dark"] .hero-card .btn { background: var(--primary); color: var(--primary-ink); }
+:root[data-theme="dark"] .hero-card .btn.ghost { background: transparent; color: var(--text); }
+
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 640px) { .kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kpis.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kpis div { background: var(--surface-2); border-radius: 10px; padding: 9px 11px; min-width: 0; }
+.kpis span { display: block; font-size: 11px; font-weight: 700; color: var(--muted); }
+.kpis b { display: block; font: 700 15px var(--font-mono); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.progress { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); }
+.progress .track { flex: 1; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
+.progress .fill { height: 100%; background: var(--green); border-radius: inherit; transition: width 0.25s; }
+
+.clinic-grid { display: grid; gap: 14px; }
+@media (min-width: 720px) { .clinic-grid { grid-template-columns: 1fr 1fr; } }
+
+.clinic-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; box-shadow: var(--shadow); display: grid; gap: 12px;
+}
+.clinic-card.c360, .clinic-card.amber { border-top: 4px solid var(--amber); }
+.clinic-card.jazibya, .clinic-card.cyan { border-top: 4px solid #38bdf8; }
+.clinic-card.rose { border-top: 4px solid var(--primary); }
+.clinic-card.green { border-top: 4px solid var(--green); }
+
+.inst-row {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 11px; align-items: center;
+  padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.inst-row.is-paid { border-inline-start: 4px solid var(--green); }
+.inst-row.is-due { border-inline-start: 4px solid var(--amber); }
+.inst-check {
+  width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--border);
+  background: var(--surface-2); color: transparent; display: grid; place-items: center;
+  font-weight: 900; font-size: 17px; transition: all 0.15s;
+}
+.inst-check.checked { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+.inst-main { min-width: 0; }
+.inst-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.inst-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.inst-right { text-align: end; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.inst-amt { font: 700 15px var(--font-mono); white-space: nowrap; }
+.inst-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.ios-install-card {
+  display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap;
+  background: var(--primary-soft); border: 1px solid var(--border); border-inline-start: 4px solid var(--primary);
+  border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.45;
+}
+.ios-install-card b { display: block; font-size: 14px; color: var(--text); margin-bottom: 2px; }
+
+.reminder-card {
+  display: grid; gap: 10px;
+  background: var(--amber-soft); border: 1px solid var(--amber); border-inline-start: 5px solid var(--amber);
+  border-radius: 14px; padding: 13px 14px;
+}
+.reminder-card.overdue {
+  background: var(--red-soft); border-color: var(--red); border-inline-start-color: var(--red);
+}
+.reminder-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+
+/* Sheet / Modal */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(5, 3, 10, 0.66); backdrop-filter: blur(4px);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 12px; padding-bottom: calc(12px + var(--safe-b));
+}
+@media (min-width: 640px) { .sheet-backdrop { align-items: center; } }
+.sheet {
+  width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  display: grid; gap: 14px;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet-head h3 { font-size: 18px; }
+.close-btn {
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 18px; font-weight: 700;
+}
+.field { display: grid; gap: 5px; }
+.field label { font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.check-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+  font-weight: 650; font-size: 14.5px;
+}
+.check-toggle input { width: 22px; height: 22px; accent-color: var(--green); }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-b) + 14px);
+  transform: translateX(-50%); z-index: 80;
+  background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.seg {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 4px;
+}
+.seg button {
+  min-height: 40px; border: 0; border-radius: 10px; background: none;
+  color: var(--text-2); font-weight: 650; font-size: 13.5px; padding: 0 8px;
+}
+.seg button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+:root[data-theme="dark"] .seg button.active,
+:root[data-theme="velvet"] .seg button.active { background: var(--primary); color: var(--primary-ink); }
+
+/* Theme picker sheet */
+.theme-list { display: grid; gap: 10px; margin-top: 4px; }
+.theme-opt {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  width: 100%; padding: 13px 14px; text-align: start;
+  border-radius: 14px; border: 1.5px solid var(--border);
+  background: var(--surface-2); color: var(--text);
+}
+.theme-opt.active { border-color: var(--primary); background: var(--primary-soft); }
+.theme-opt b { display: block; font-size: 15px; }
+.theme-opt small { display: block; font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+.theme-swatches { display: flex; gap: 4px; align-items: center; }
+.theme-swatches span { width: 16px; height: 28px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.18); }
+.theme-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: var(--primary); color: var(--primary-ink); }
+
+/* Velvet & Dark theme polish (matching 71 HOME / Neighbor_Bills_PWA) */
+:root[data-theme="velvet"] body {
+  background:
+    radial-gradient(900px 520px at 14% -8%, rgba(224, 108, 168, 0.14), transparent 62%),
+    radial-gradient(760px 460px at 90% 8%, rgba(139, 92, 246, 0.11), transparent 60%),
+    var(--bg);
+}
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(900px 520px at 14% -8%, rgba(56, 189, 248, 0.09), transparent 62%),
+    radial-gradient(760px 460px at 90% 8%, rgba(16, 185, 129, 0.06), transparent 60%),
+    var(--bg);
+}
+:root[data-theme="velvet"] .appbar,
+:root[data-theme="velvet"] .tabbar {
+  background: rgba(29, 16, 33, 0.92);
+  backdrop-filter: blur(14px);
+}
+:root[data-theme="dark"] .appbar,
+:root[data-theme="dark"] .tabbar {
+  background: rgba(17, 24, 36, 0.92);
+  backdrop-filter: blur(14px);
+}
+.brand-mark {
+  background: linear-gradient(135deg, #e06ca8, #9d4edd);
+  color: #fff;
+}
+:root[data-theme="velvet"] .hero-card {
+  background: linear-gradient(135deg, #2b1533 0%, #3d183b 52%, #24102b 100%);
+  color: var(--text);
+  border: 1px solid #52295a;
+}
+:root[data-theme="dark"] .hero-card {
+  background: linear-gradient(135deg, #131f30 0%, #162a3d 55%, #111824 100%);
+  color: var(--text);
+  border: 1px solid #293d57;
+}
+:root[data-theme="velvet"] .hero-card .btn { background: var(--primary); color: var(--primary-ink); }
+:root[data-theme="velvet"] .hero-card .btn.ghost { background: rgba(255, 255, 255, 0.04); color: var(--text); border-color: rgba(246, 236, 243, 0.28); }
+:root[data-theme="dark"] .hero-card .btn.ghost { background: rgba(255, 255, 255, 0.03); color: var(--text); border-color: rgba(237, 242, 247, 0.24); }
+:root[data-theme="velvet"] input[type="search"],
+:root[data-theme="velvet"] input[type="text"],
+:root[data-theme="velvet"] input[type="number"],
+:root[data-theme="velvet"] input[type="date"],
+:root[data-theme="velvet"] input[type="password"],
+:root[data-theme="velvet"] select,
+:root[data-theme="velvet"] textarea { background: #150b19; }
+:root[data-theme="dark"] input[type="search"],
+:root[data-theme="dark"] input[type="text"],
+:root[data-theme="dark"] input[type="number"],
+:root[data-theme="dark"] input[type="date"],
+:root[data-theme="dark"] input[type="password"],
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea { background: #0d131d; }
+:root[data-theme="velvet"] .sheet,
+:root[data-theme="dark"] .sheet { border: 1px solid var(--border); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6); }
+
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; }
+  .appbar, .tabbar, .btn, .chip, .tab { -webkit-user-select: none; user-select: none; }
+}
+.credit { text-align: center; font-size: 12.5px; color: var(--muted); padding: 14px 0 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Navigation (Bottom bar on iPhone, Sidebar on Desktop) -->
+  <nav class="tabbar" aria-label="Main Navigation">
+    <div class="brand">
+      <span class="brand-mark">CP</span>
+      <b data-i18n="appName">Clinic Pay</b>
+      <small data-i18n="appSub">Offline Quarterly Tracker</small>
+      <small data-i18n="designedBy" style="margin-top:2px;color:var(--primary);font-weight:600">Designed by Mohamed Atta</small>
+    </div>
+    <button type="button" class="tab" data-tab="home" aria-current="page">
+      <span class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      </span>
+      <span data-i18n="tabHome">Home</span>
+    </button>
+    <button type="button" class="tab" data-tab="clinics">
+      <span class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+      </span>
+      <span data-i18n="tabClinics">Clinics</span>
+    </button>
+    <button type="button" class="tab" data-tab="history">
+      <span class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+      </span>
+      <span data-i18n="tabHistory">History</span>
+    </button>
+    <button type="button" class="tab" data-tab="settings">
+      <span class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </span>
+      <span data-i18n="tabSettings">Settings</span>
+    </button>
+  </nav>
+
+  <div class="app-col">
+    <header class="appbar">
+      <div class="appbar-title">
+        <b id="appbarTitle">Clinic Pay</b>
+        <small id="appbarSub">Designed by Mohamed Atta</small>
+      </div>
+      <button type="button" class="user-pill" id="userPill" title="Switch / Add User">Mohamed Atta</button>
+      <button class="lang-pill" id="langBtn" type="button">AR</button>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Theme" title="Velvet / Dark / White">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+    </header>
+
+    <main id="views">
+      <!-- HOME VIEW -->
+      <section class="view active" id="view-home">
+        <div class="stack">
+          <div class="card hero-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="badge" id="heroUserBadge" style="background:rgba(255,255,255,0.14);color:inherit;">Mohamed Atta</span>
+              <span class="badge" style="background:rgba(74,222,154,0.18);color:var(--green);">● Offline</span>
+            </div>
+            <h1 data-i18n="heroTitle">Quarterly Clinic Payments</h1>
+            <p data-i18n="heroDesc">Add a payment to automatically check off the installment and record the exact date paid.</p>
+            <div class="btn-row">
+              <button class="btn" id="btnQuickPay" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                <span data-i18n="addPayment">Add Payment</span>
+              </button>
+              <button class="btn ghost" id="btnAddItemHome" type="button" data-i18n="addCustomItem">+ Custom Entry</button>
+            </div>
+          </div>
+
+          <div id="reminderBanner" class="stack-sm" hidden></div>
+
+          <div id="iosBanner" class="ios-install-card" hidden>
+            <div>
+              <b data-i18n="iosTitle">Install on iPhone for Offline Use</b>
+              <span data-i18n="iosDesc">In Safari, tap Share (□↑) → "Add to Home Screen". All data stays saved offline on your iPhone.</span>
+            </div>
+            <button class="btn btn-sm" id="dismissIosBanner" type="button">OK</button>
+          </div>
+
+          <div class="section-title">
+            <h2 data-i18n="clinicsOverview">Clinics Overview</h2>
+            <button type="button" class="link-btn" data-open-add-clinic data-i18n="addShop">+ Add Shop / Clinic</button>
+          </div>
+          <div class="clinic-grid" id="homeClinics"></div>
+
+          <div class="section-title">
+            <h2 data-i18n="nextDueTitle">Next / Unpaid Installments</h2>
+          </div>
+          <div class="stack-sm" id="homeNextDue"></div>
+        </div>
+      </section>
+
+      <!-- DYNAMIC CLINICS / SHOPS VIEW -->
+      <section class="view" id="view-clinics">
+        <div class="stack" id="clinicsViewRoot"></div>
+      </section>
+
+      <!-- HISTORY VIEW -->
+      <section class="view" id="view-history">
+        <div class="stack">
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" id="historySearch" placeholder="Search payments, dates, notes..." />
+          </div>
+          <div class="chips" id="historyFilterChips"></div>
+          <div class="stack-sm" id="historyList"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <div class="stack">
+          <div class="card stack-sm">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h3 data-i18n="usersTitle">Users / Accounts</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddUserSettings" data-i18n="addUser">+ Add New User</button>
+            </div>
+            <div id="usersSettingsList" class="stack-sm"></div>
+          </div>
+
+          <div class="card stack-sm">
+            <h3 data-i18n="themeTitle">Theme Mode (Velvet / Dark / White)</h3>
+            <div class="seg" id="themeSeg">
+              <button type="button" data-theme-val="velvet" data-i18n="themeVelvet">Velvet</button>
+              <button type="button" data-theme-val="dark" data-i18n="themeDark">Dark</button>
+              <button type="button" data-theme-val="light" data-i18n="themeWhite">White</button>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h3 data-i18n="clinicSettingsTitle">Clinic / Shop Defaults</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddClinicSettings" data-i18n="addShop">+ Add Shop / Clinic</button>
+            </div>
+            <div id="clinicSettingsList" class="stack-sm"></div>
+          </div>
+
+          <div class="card stack-sm">
+            <h3 data-i18n="backupTitle">Offline Backup &amp; Restore</h3>
+            <p class="lead" data-i18n="backupDesc">All edits are saved automatically on this device. Export a JSON backup anytime.</p>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnExport" type="button" data-i18n="exportJson">Export Backup (JSON)</button>
+              <label class="btn" for="importFile" style="cursor:pointer;" data-i18n="importJson">Import Backup</label>
+              <input id="importFile" class="sr-file-input" type="file" accept="application/json,.json" />
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <h3 data-i18n="resetTitle">Reset Data</h3>
+            <p class="lead" data-i18n="resetDesc">Restore the original pre-filled numbers and dates from Blank_12.numbers.</p>
+            <button class="btn btn-danger" id="btnResetSeed" type="button" data-i18n="resetBtn">Reset to Original Sheet</button>
+          </div>
+        </div>
+      </section>
+      <div class="credit" data-i18n="designedBy">Designed by Mohamed Atta</div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL SHEET -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h3 id="sheetTitle">Edit</h3>
+      <button class="close-btn" id="sheetClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="sheetBody" class="stack-sm"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "clinicpay.data.v1";
+  const THEME_KEY = "clinicpay.theme";
+  const LANG_KEY = "clinicpay.lang";
+  const IOS_DISMISS_KEY = "clinicpay.ios_dismissed";
+
+  const I18N = {
+    en: {
+      appName: "Clinic Pay",
+      appSub: "Offline Quarterly Tracker",
+      tabHome: "Home",
+      tabClinics: "Clinics",
+      tabHistory: "History",
+      tabSettings: "Settings",
+      addShop: "+ Add Shop / Clinic",
+      heroTitle: "Quarterly Clinic Payments",
+      heroDesc: "Add a payment to automatically check off the installment and record the exact date paid.",
+      addPayment: "Add Payment",
+      addCustomItem: "+ Custom Entry",
+      iosTitle: "Install on iPhone for Offline Use",
+      iosDesc: "In Safari, tap Share (□↑) → \"Add to Home Screen\". All data stays saved offline on your iPhone.",
+      clinicsOverview: "Clinics Overview",
+      nextDueTitle: "Next / Unpaid Installments",
+      themeTitle: "Theme Mode (Velvet / Dark / White)",
+      themeVelvet: "Velvet",
+      themeDark: "Dark",
+      themeWhite: "White",
+      designedBy: "Designed by Mohamed Atta",
+      clinicSettingsTitle: "Clinic Defaults (Editable)",
+      backupTitle: "Offline Backup & Restore",
+      backupDesc: "All edits are saved automatically on this device. Export a JSON backup anytime.",
+      exportJson: "Export Backup (JSON)",
+      importJson: "Import Backup",
+      resetTitle: "Reset Data",
+      resetDesc: "Restore the original pre-filled numbers and dates from Blank_12.numbers.",
+      resetBtn: "Reset to Original Sheet",
+      paid: "Paid",
+      unpaid: "Unpaid",
+      deposit: "Deposit",
+      installment: "Installment",
+      maintenance: "Maintenance",
+      depositsTotal: "Deposits Paid",
+      installmentsTotal: "Installments Paid",
+      paidCount: "Checked",
+      nextQuarter: "+ Add Next Quarter",
+      markPaid: "✓ Mark Paid",
+      edit: "Edit",
+      openClinic: "Open Schedule",
+      allCaughtUp: "All scheduled installments are checked paid!",
+      resetBuiltIn: "Reset Built-in",
+      usersTitle: "Users / Accounts",
+      addUser: "+ Add New User",
+      switchUser: "Switch",
+      defaultUserTag: "Default",
+      activeTag: "Active"
+    },
+    ar: {
+      appName: "مدفوعات العيادات",
+      appSub: "متابعة الأقساط الربع سنوية أوفلاين",
+      tabHome: "الرئيسية",
+      tabClinics: "العيادات",
+      tabHistory: "السجل",
+      tabSettings: "الإعدادات",
+      addShop: "+ إضافة محل / عيادة",
+      heroTitle: "أقساط العيادات الربع سنوية",
+      heroDesc: "أضف دفعتك ليتم التأشير على القسط تلقائياً وتسجيل تاريخ السداد الفعلي.",
+      addPayment: "إضافة دفعة",
+      addCustomItem: "+ بند جديد",
+      iosTitle: "تثبيت التطبيق على الآيفون للعمل أوفلاين",
+      iosDesc: "من سفاري اضغط مشاركة (□↑) ثم \"إضافة إلى الشاشة الرئيسية\". جميع البيانات محفوظة محلياً.",
+      clinicsOverview: "ملخص العيادات",
+      nextDueTitle: "الأقساط القادمة / غير المسددة",
+      themeTitle: "المظهر (مخملي / داكن / أبيض)",
+      themeVelvet: "مخملي",
+      themeDark: "داكن",
+      themeWhite: "أبيض",
+      designedBy: "تصميم محمد عطا",
+      clinicSettingsTitle: "إعدادات العيادات (قابلة للتعديل)",
+      backupTitle: "نسخ احتياطي واستعادة",
+      backupDesc: "يتم حفظ جميع التعديلات تلقائياً على جهازك. يمكنك تصدير نسخة احتياطية في أي وقت.",
+      exportJson: "تصدير نسخة (JSON)",
+      importJson: "استيراد نسخة",
+      resetTitle: "إعادة ضبط البيانات",
+      resetDesc: "استعادة الأرقام والتواريخ الأصلية من ملف Blank_12.numbers.",
+      resetBtn: "استعادة البيانات الأصلية",
+      paid: "مدفوع",
+      unpaid: "غير مدفوع",
+      deposit: "دفعة مقدمة",
+      installment: "قسط",
+      maintenance: "صيانة",
+      depositsTotal: "إجمالي المقدم",
+      installmentsTotal: "إجمالي الأقساط",
+      paidCount: "تم السداد",
+      nextQuarter: "+ إضافة القسط التالي",
+      markPaid: "✓ تسجيل سداد",
+      edit: "تعديل",
+      openClinic: "فتح الجدول",
+      allCaughtUp: "جميع الأقساط المجدولة مسددة!",
+      resetBuiltIn: "استعادة الافتراضي",
+      usersTitle: "المستخدمون / الحسابات",
+      addUser: "+ إضافة مستخدم",
+      switchUser: "تبديل",
+      defaultUserTag: "الأساسي",
+      activeTag: "النشط"
+    }
+  };
+
+  function addDaysIso(iso, days) {
+    const base = iso || todayIso();
+    const [y, m, d] = base.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + days);
+    const yy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    return `${yy}-${mm}-${dd}`;
+  }
+
+  function diffDaysIso(fromIso, toIso) {
+    if (!fromIso || !toIso) return 9999;
+    const [y1, m1, d1] = fromIso.split("-").map(Number);
+    const [y2, m2, d2] = toIso.split("-").map(Number);
+    const a = Date.UTC(y1, m1 - 1, d1);
+    const b = Date.UTC(y2, m2 - 1, d2);
+    return Math.round((b - a) / 86400000);
+  }
+
+  function getDueReminders(userObj) {
+    if (!userObj) return [];
+    const today = todayIso();
+    return userObj.items
+      .filter((x) => !x.paid && x.dueDate)
+      .map((x) => ({ item: x, daysLeft: diffDaysIso(today, x.dueDate) }))
+      .filter(({ item, daysLeft }) => {
+        if (daysLeft > 10) return false;
+        if (item.snoozeUntil && today < item.snoozeUntil) return false;
+        return true;
+      })
+      .sort((a, b) => a.daysLeft - b.daysLeft);
+  }
+
+  function renderReminderBanner() {
+    const u = activeUser();
+    const box = document.getElementById("reminderBanner");
+    if (!box) return;
+    if (isUserLocked(u)) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    const dueList = getDueReminders(u);
+    if (!dueList.length) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = dueList.map(({ item, daysLeft }) => {
+      const clinic = u.clinics.find((c) => c.id === item.clinicId);
+      const isOverdue = daysLeft < 0;
+      const urgency = isOverdue
+        ? `Overdue by ${Math.abs(daysLeft)} day(s)`
+        : daysLeft === 0
+        ? "Due Today!"
+        : `Due in ${daysLeft} day(s)`;
+      return `
+        <div class="reminder-card ${isOverdue ? "overdue" : ""}">
+          <div class="reminder-top">
+            <div>
+              <b style="font-size:15px;">🔔 ${esc(item.title)} — ${esc(clinic ? clinic.name : "")}</b>
+              <div style="font-size:13px;color:var(--text-2);margin-top:2px;">
+                Due: <b>${esc(item.dueDate)}</b> • ${esc(fmtMoney(item.amount, item.currency))}
+              </div>
+            </div>
+            <span class="badge ${isOverdue ? "badge-red" : "badge-amber"}">${esc(urgency)}</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-green btn-sm" data-quick-pay="${esc(item.id)}">${t("markPaid")}</button>
+            <button type="button" class="btn btn-amber btn-sm" data-snooze-item="${esc(item.id)}">🔔 Notified (+5 days)</button>
+            <button type="button" class="btn btn-sm" data-reschedule-item="${esc(item.id)}">📅 Delay</button>
+            <button type="button" class="btn btn-sm" data-ics-item="${esc(item.id)}">📆 iPhone Alarm</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function snoozeItemReminder(itemId) {
+    const u = activeUser();
+    const it = u.items.find((x) => x.id === itemId);
+    if (!it) return;
+    const nextAlert = addDaysIso(todayIso(), 5);
+    it.snoozeUntil = nextAlert;
+    saveState();
+    renderAll();
+    showToast(`Notified — will remind again on ${nextAlert}`);
+  }
+
+  function downloadReminderIcs(itemId) {
+    const u = activeUser();
+    const it = u.items.find((x) => x.id === itemId);
+    if (!it || !it.dueDate) { showToast("Set a due date first"); return; }
+    const clinic = u.clinics.find((c) => c.id === it.clinicId);
+    const dt = it.dueDate.replace(/-/g, "");
+    const title = `${it.title} — ${clinic ? clinic.name : ""} (${fmtMoney(it.amount, it.currency)})`;
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Mohamed Atta//Clinic Pay//EN",
+      "BEGIN:VEVENT",
+      `UID:${it.id}@clinicpay`,
+      `DTSTART;VALUE=DATE:${dt}`,
+      `SUMMARY:${title}`,
+      `DESCRIPTION:Due ${it.dueDate} — ${fmtMoney(it.amount, it.currency)}`,
+      "BEGIN:VALARM",
+      "TRIGGER:-P10D",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:10-day reminder: ${title}`,
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "TRIGGER:-P5D",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:5-day reminder: ${title}`,
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(it.title || "reminder").replace(/\s+/g, "_")}.ics`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Calendar reminder (.ics) ready for iPhone");
+  }
+
+  function openRescheduleSheet(itemId) {
+    const u = activeUser();
+    const it = u.items.find((x) => x.id === itemId);
+    if (!it) return;
+    const baseDate = it.dueDate || todayIso();
+    const otherNames = state.users.filter((x) => x.id !== u.id).map((x) => x.name).join(", ");
+    openSheet(`📅 Reschedule / Delay`, `
+      <p class="lead"><b>${esc(it.title)}</b> — Current due date: <b>${esc(it.dueDate || "Not set")}</b></p>
+      <div class="chips" style="margin:0;padding:0;">
+        <button type="button" class="chip" data-delay-days="5">+5 days</button>
+        <button type="button" class="chip" data-delay-days="7">+7 days</button>
+        <button type="button" class="chip" data-delay-days="15">+15 days</button>
+        <button type="button" class="chip" data-delay-months="1">+1 month</button>
+      </div>
+      <div class="field">
+        <label>New Due Date</label>
+        <input type="date" id="reschedDate" value="${esc(baseDate)}" />
+      </div>
+      <div class="field">
+        <label>Reason / Note (optional)</label>
+        <input type="text" id="reschedNote" value="${esc(it.note || "")}" placeholder="e.g. Delayed to next week" />
+      </div>
+      ${state.users.length > 1 ? `
+        <label class="check-toggle">
+          <span>Also reschedule for ${esc(otherNames)}</span>
+          <input type="checkbox" id="reschedSyncOthers" checked />
+        </label>
+      ` : ""}
+      <button type="button" class="btn btn-primary btn-block" id="reschedSaveBtn">Save New Date</button>
+    `);
+
+    const dateInput = document.getElementById("reschedDate");
+    document.querySelectorAll("#sheetBody [data-delay-days]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const days = parseInt(btn.getAttribute("data-delay-days"), 10) || 5;
+        dateInput.value = addDaysIso(dateInput.value || baseDate, days);
+      });
+    });
+    document.querySelectorAll("#sheetBody [data-delay-months]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mo = parseInt(btn.getAttribute("data-delay-months"), 10) || 1;
+        dateInput.value = addMonthsIso(dateInput.value || baseDate, mo);
+      });
+    });
+
+    document.getElementById("reschedSaveBtn").addEventListener("click", () => {
+      const newDate = dateInput.value;
+      if (!newDate) { alert("Please choose a date."); return; }
+      const oldDate = it.dueDate;
+      const newNote = document.getElementById("reschedNote").value.trim() || (oldDate ? `Delayed from ${oldDate}` : "");
+      it.dueDate = newDate;
+      it.snoozeUntil = "";
+      it.note = newNote;
+
+      const syncEl = document.getElementById("reschedSyncOthers");
+      const synced = [];
+      if (syncEl && syncEl.checked) {
+        state.users.forEach((other) => {
+          if (other.id === u.id) return;
+          const match = other.items.find(
+            (x) => x.clinicId === it.clinicId && x.kind === it.kind && (x.order === it.order || x.title === it.title)
+          );
+          if (match) {
+            match.dueDate = newDate;
+            match.snoozeUntil = "";
+            match.note = newNote;
+            synced.push(other.name);
+          }
+        });
+      }
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast(synced.length ? `Rescheduled to ${newDate} • Synced to ${synced.join(", ")}` : `Rescheduled to ${newDate}`);
+    });
+  }
+
+  function addMonthsIso(iso, months) {
+    if (!iso) return todayIso();
+    const [y, m, d] = iso.split("-").map(Number);
+    const dt = new Date(y, (m - 1) + months, d);
+    const yy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    return `${yy}-${mm}-${dd}`;
+  }
+
+  function buildSeedData() {
+    const clinics = [
+      {
+        id: "c360",
+        name: "360 Clinic",
+        defaultAmount: 32344,
+        currency: "EGP",
+        quarterMonths: 3,
+        totalQuarters: 20,
+        colorClass: "c360"
+      },
+      {
+        id: "jazibya",
+        name: "Jazibya Clinic",
+        defaultAmount: 52092,
+        currency: "EGP",
+        quarterMonths: 3,
+        totalQuarters: 20,
+        colorClass: "jazibya"
+      }
+    ];
+    const items = [
+      // 360 Clinic — 1st–11th paid from Blank_12.numbers, 12th–20th upcoming (20 quarters total)
+      { id: "360-dp", clinicId: "c360", kind: "deposit", order: 0, title: "Down payment", amount: 6250, currency: "USD", paid: true, paidDate: "", dueDate: "", note: "Down payment from sheet" },
+      { id: "360-1", clinicId: "c360", kind: "installment", order: 1, title: "1st Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2024-04-26", dueDate: "2024-04-26", note: "" },
+      { id: "360-2", clinicId: "c360", kind: "installment", order: 2, title: "2nd Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2024-07-29", dueDate: "2024-07-29", note: "" },
+      { id: "360-3", clinicId: "c360", kind: "installment", order: 3, title: "3rd Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2024-11-05", dueDate: "2024-11-05", note: "" },
+      { id: "360-4", clinicId: "c360", kind: "installment", order: 4, title: "4th Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2025-02-03", dueDate: "2025-02-03", note: "" },
+      { id: "360-5", clinicId: "c360", kind: "installment", order: 5, title: "5th Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2025-05-03", dueDate: "2025-05-03", note: "" },
+      { id: "360-6", clinicId: "c360", kind: "installment", order: 6, title: "6th Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2025-08-04", dueDate: "2025-08-04", note: "" },
+      { id: "360-7", clinicId: "c360", kind: "installment", order: 7, title: "7th Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2025-11-03", dueDate: "2025-11-03", note: "" },
+      { id: "360-8", clinicId: "c360", kind: "installment", order: 8, title: "8th Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2026-02-01", dueDate: "2026-02-01", note: "" },
+      { id: "360-9", clinicId: "c360", kind: "installment", order: 9, title: "9th Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2026-05-01", dueDate: "2026-05-01", note: "" },
+      { id: "360-10", clinicId: "c360", kind: "installment", order: 10, title: "10th Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2026-08-05", dueDate: "2026-08-05", note: "" },
+      { id: "360-maint", clinicId: "c360", kind: "maintenance", order: 10.5, title: "Maintenance", amount: 75468, currency: "EGP", paid: true, paidDate: "", dueDate: "", note: "Maintenance fee (editable date)" },
+      { id: "360-11", clinicId: "c360", kind: "installment", order: 11, title: "11th Installment", amount: 32344, currency: "EGP", paid: true, paidDate: "2026-10-28", dueDate: "2026-10-28", note: "" },
+
+      // Jazibya Clinic — 1st–10th paid from Blank_12.numbers, 11th–20th upcoming (20 quarters total) + Maintenance
+      { id: "jaz-dp1", clinicId: "jazibya", kind: "deposit", order: 0.1, title: "Down payment (1/4)", amount: 919.5, currency: "USD", paid: true, paidDate: "2024-07-29", dueDate: "2024-07-29", note: "Remaining $1,500 (29/7/24)" },
+      { id: "jaz-dp2", clinicId: "jazibya", kind: "deposit", order: 0.2, title: "Down payment (2/4)", amount: 500, currency: "USD", paid: true, paidDate: "2024-09-15", dueDate: "2024-09-15", note: "15 Sep down payment remaining" },
+      { id: "jaz-dp3", clinicId: "jazibya", kind: "deposit", order: 0.3, title: "Down payment (3/4)", amount: 500, currency: "USD", paid: true, paidDate: "2024-10-14", dueDate: "2024-10-14", note: "14 October" },
+      { id: "jaz-dp4", clinicId: "jazibya", kind: "deposit", order: 0.4, title: "Down payment (4/4)", amount: 500, currency: "USD", paid: true, paidDate: "2024-11-05", dueDate: "2024-11-05", note: "5 Nov full payment finish" },
+      { id: "jaz-1", clinicId: "jazibya", kind: "installment", order: 1, title: "1st Installment", amount: 52098, currency: "EGP", paid: true, paidDate: "2024-07-29", dueDate: "2024-07-29", note: "" },
+      { id: "jaz-2", clinicId: "jazibya", kind: "installment", order: 2, title: "2nd Installment", amount: 52098, currency: "EGP", paid: true, paidDate: "2024-11-05", dueDate: "2024-11-05", note: "" },
+      { id: "jaz-3", clinicId: "jazibya", kind: "installment", order: 3, title: "3rd Installment", amount: 52098, currency: "EGP", paid: true, paidDate: "2025-02-02", dueDate: "2025-02-02", note: "" },
+      { id: "jaz-4", clinicId: "jazibya", kind: "installment", order: 4, title: "4th Installment", amount: 52092, currency: "EGP", paid: true, paidDate: "2025-05-04", dueDate: "2025-05-04", note: "" },
+      { id: "jaz-5", clinicId: "jazibya", kind: "installment", order: 5, title: "5th Installment", amount: 52092, currency: "EGP", paid: true, paidDate: "2025-08-05", dueDate: "2025-08-05", note: "" },
+      { id: "jaz-6", clinicId: "jazibya", kind: "installment", order: 6, title: "6th Installment", amount: 52092, currency: "EGP", paid: true, paidDate: "2025-11-03", dueDate: "2025-11-03", note: "" },
+      { id: "jaz-7", clinicId: "jazibya", kind: "installment", order: 7, title: "7th Installment", amount: 52092, currency: "EGP", paid: true, paidDate: "2026-02-01", dueDate: "2026-02-01", note: "" },
+      { id: "jaz-8", clinicId: "jazibya", kind: "installment", order: 8, title: "8th Installment", amount: 52092, currency: "EGP", paid: true, paidDate: "2026-05-01", dueDate: "2026-05-01", note: "" },
+      { id: "jaz-9", clinicId: "jazibya", kind: "installment", order: 9, title: "9th Installment", amount: 52092, currency: "EGP", paid: true, paidDate: "2026-08-05", dueDate: "2026-08-05", note: "" },
+      { id: "jaz-10", clinicId: "jazibya", kind: "installment", order: 10, title: "10th Installment", amount: 52092, currency: "EGP", paid: true, paidDate: "2026-10-28", dueDate: "2026-10-28", note: "" },
+      { id: "jaz-maint", clinicId: "jazibya", kind: "maintenance", order: 10.5, title: "Maintenance", amount: 111608, currency: "EGP", paid: false, paidDate: "", dueDate: "", note: "Maintenance fee (editable)" }
+    ];
+
+    // Fill 360 Clinic up to 20 quarters (12th–20th)
+    let d360 = "2026-10-28";
+    for (let i = 12; i <= 20; i++) {
+      d360 = addMonthsIso(d360, 3);
+      items.push({
+        id: `360-${i}`,
+        clinicId: "c360",
+        kind: "installment",
+        order: i,
+        title: ordinalTitle(i),
+        amount: 32344,
+        currency: "EGP",
+        paid: false,
+        paidDate: "",
+        dueDate: d360,
+        note: "Upcoming quarterly installment"
+      });
+    }
+
+    // Fill Jazibya Clinic up to 20 quarters (11th–20th)
+    let dJaz = "2026-10-28";
+    for (let i = 11; i <= 20; i++) {
+      dJaz = addMonthsIso(dJaz, 3);
+      items.push({
+        id: `jaz-${i}`,
+        clinicId: "jazibya",
+        kind: "installment",
+        order: i,
+        title: ordinalTitle(i),
+        amount: 52092,
+        currency: "EGP",
+        paid: false,
+        paidDate: "",
+        dueDate: dJaz,
+        note: "Upcoming quarterly installment"
+      });
+    }
+
+    return { clinics, items };
+  }
+
+  function cloneUserLedger(sourceUser, newId, newName) {
+    return {
+      id: newId,
+      name: newName,
+      isDefault: false,
+      clinics: JSON.parse(JSON.stringify(sourceUser.clinics)),
+      items: JSON.parse(JSON.stringify(sourceUser.items)).map((item, idx) => ({
+        ...item,
+        id: `${newId}-${idx}-${item.clinicId}`
+      }))
+    };
+  }
+
+  function buildMultiUserSeed() {
+    const seed = buildSeedData();
+    const meUser = {
+      id: "me",
+      name: "Mohamed Atta",
+      isDefault: true,
+      clinics: seed.clinics,
+      items: seed.items
+    };
+    const ahmedUser = cloneUserLedger(meUser, "ahmed-atta", "Ahmed Atta");
+    return {
+      activeUserId: "me",
+      v5AhmedSeeded: true,
+      users: [meUser, ahmedUser]
+    };
+  }
+
+  let state = null;
+  let currentTab = "home";
+  let activeClinicId = null;
+  let clinicFilters = {};
+  let historyFilter = "all";
+  let historyQuery = "";
+  const unlockedUserIds = new Set();
+
+  function isUserLocked(usr) {
+    return Boolean(usr && usr.pin && !unlockedUserIds.has(usr.id));
+  }
+
+  function renderLockedCard(usr) {
+    return `
+      <div class="card stack-sm" style="text-align:center;padding:28px 18px;">
+        <div style="font-size:34px;line-height:1;">🔒</div>
+        <h3>${esc(usr.name)}'s Data is Hidden</h3>
+        <p class="lead">Enter the privacy code for ${esc(usr.name)} to view or edit their clinics and payments.</p>
+        <div class="btn-row" style="justify-content:center;margin-top:6px;">
+          <button type="button" class="btn btn-primary" data-unlock-user="${esc(usr.id)}">🔓 Unlock with Code</button>
+          <button type="button" class="btn" data-open-users>Switch User</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function ordinalTitle(n) {
+    const mod100 = n % 100;
+    let suf = "th";
+    if (mod100 < 11 || mod100 > 13) {
+      if (n % 10 === 1) suf = "st";
+      else if (n % 10 === 2) suf = "nd";
+      else if (n % 10 === 3) suf = "rd";
+    }
+    return `${n}${suf} Installment`;
+  }
+
+  function isStandardInstallmentTitle(title) {
+    const s = String(title || "").trim();
+    return !s || /^\d+$/.test(s) || /^\d+\s*(st|nd|rd|th)\s+installment$/i.test(s);
+  }
+
+  function formatInstallmentTitle(raw, fallbackNum) {
+    const s = String(raw || "").trim();
+    if (!s) return ordinalTitle(fallbackNum);
+    const m = s.match(/^(\d+)\s*(st|nd|rd|th)?$/i);
+    if (m) return ordinalTitle(parseInt(m[1], 10) || fallbackNum);
+    return s;
+  }
+
+  function renumberClinicInstallmentsForUser(userObj, clinicId) {
+    if (!userObj) return;
+    const insts = userObj.items
+      .filter((x) => x.clinicId === clinicId && x.kind === "installment")
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+    insts.forEach((item, idx) => {
+      const num = idx + 1;
+      item.order = num;
+      if (isStandardInstallmentTitle(item.title)) {
+        item.title = ordinalTitle(num);
+      }
+    });
+  }
+
+  function normalizeAllUsersInstallments(data) {
+    if (!data || !Array.isArray(data.users)) return data;
+    data.users.forEach((usr) => {
+      (usr.clinics || []).forEach((cl) => renumberClinicInstallmentsForUser(usr, cl.id));
+    });
+    data.v4Normalized = true;
+    return data;
+  }
+
+  function ensureAhmedUser(data) {
+    if (!data || !Array.isArray(data.users) || !data.users.length) return data;
+    if (!data.v5AhmedSeeded) {
+      const hasAhmed = data.users.some((u) => String(u.name || "").trim().toLowerCase() === "ahmed atta");
+      if (!hasAhmed && data.users.length === 1) {
+        data.users.push(cloneUserLedger(data.users[0], "ahmed-atta", "Ahmed Atta"));
+      }
+      data.v5AhmedSeeded = true;
+    }
+    return data;
+  }
+
+  function ensureFullQuarterSchedules(data) {
+    if (!data || !Array.isArray(data.users)) return data;
+    if (!data.v7Jazibya20) {
+      const targets = { c360: 20, jazibya: 20 };
+      data.users.forEach((usr) => {
+        (usr.clinics || []).forEach((cl) => {
+          const target = targets[cl.id];
+          if (!target) return;
+          cl.totalQuarters = target;
+          renumberClinicInstallmentsForUser(usr, cl.id);
+          // Trim auto-generated unpaid Jazibya quarters beyond 20
+          if (cl.id === "jazibya") {
+            usr.items = usr.items.filter(
+              (x) => !(x.clinicId === "jazibya" && x.kind === "installment" && !x.paid && (x.order || 0) > 20)
+            );
+            const hasMaint = usr.items.some((x) => x.clinicId === "jazibya" && x.kind === "maintenance");
+            if (!hasMaint) {
+              usr.items.push({
+                id: `${usr.id}-jaz-maint`,
+                clinicId: "jazibya",
+                kind: "maintenance",
+                order: 10.5,
+                title: "Maintenance",
+                amount: 111608,
+                currency: "EGP",
+                paid: false,
+                paidDate: "",
+                dueDate: "",
+                note: "Maintenance fee (editable)"
+              });
+            }
+          }
+          const insts = usr.items
+            .filter((x) => x.clinicId === cl.id && x.kind === "installment")
+            .sort((a, b) => (a.order || 0) - (b.order || 0));
+          let lastDate = (insts.length && (insts[insts.length - 1].dueDate || insts[insts.length - 1].paidDate)) || "2026-10-28";
+          for (let i = insts.length + 1; i <= target; i++) {
+            lastDate = addMonthsIso(lastDate, cl.quarterMonths || 3);
+            usr.items.push({
+              id: `${usr.id}-${cl.id}-q${i}-${Date.now()}`,
+              clinicId: cl.id,
+              kind: "installment",
+              order: i,
+              title: ordinalTitle(i),
+              amount: cl.defaultAmount,
+              currency: cl.currency,
+              paid: false,
+              paidDate: "",
+              dueDate: lastDate,
+              note: "Upcoming quarterly installment"
+            });
+          }
+        });
+      });
+      data.v6FullSchedule = true;
+      data.v7Jazibya20 = true;
+    }
+    return data;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.users) && parsed.users.length) {
+          if (!parsed.users.some((u) => u.id === parsed.activeUserId)) {
+            parsed.activeUserId = parsed.users[0].id;
+          }
+          let changed = false;
+          if (!parsed.v4Normalized) {
+            normalizeAllUsersInstallments(parsed);
+            changed = true;
+          }
+          if (!parsed.v5AhmedSeeded) {
+            ensureAhmedUser(parsed);
+            changed = true;
+          }
+          if (!parsed.v7Jazibya20) {
+            ensureFullQuarterSchedules(parsed);
+            changed = true;
+          }
+          if (changed) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          }
+          return parsed;
+        }
+        // Migrate legacy single-user storage cleanly
+        if (parsed && Array.isArray(parsed.clinics) && Array.isArray(parsed.items)) {
+          const migrated = ensureFullQuarterSchedules(ensureAhmedUser(normalizeAllUsersInstallments({
+            activeUserId: "me",
+            users: [
+              {
+                id: "me",
+                name: "Mohamed Atta",
+                isDefault: true,
+                clinics: parsed.clinics,
+                items: parsed.items
+              }
+            ]
+          })));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+      }
+    } catch (e) {}
+    const seed = ensureFullQuarterSchedules(ensureAhmedUser(normalizeAllUsersInstallments(buildMultiUserSeed())));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+    } catch (e) {}
+    return seed;
+  }
+
+  state = loadState();
+
+  function activeUser() {
+    return state.users.find((u) => u.id === state.activeUserId) || state.users[0];
+  }
+
+  function ensureActiveClinic() {
+    const u = activeUser();
+    if (!u.clinics.some((c) => c.id === activeClinicId)) {
+      activeClinicId = u.clinics[0] ? u.clinics[0].id : null;
+    }
+    return activeClinicId;
+  }
+
+  function saveState(next) {
+    if (next) state = next;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function getLang() {
+    return document.documentElement.getAttribute("lang") === "ar" ? "ar" : "en";
+  }
+
+  function t(key) {
+    const lang = getLang();
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+
+  function todayIso() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function fmtNum(n) {
+    const num = Number(n) || 0;
+    return num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+
+  function fmtMoney(amount, currency) {
+    const num = fmtNum(amount);
+    if (currency === "USD") return `US$${num}`;
+    if (currency === "EGP") return `${num} EGP`;
+    return currency ? `${num} ${currency}` : num;
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => { el.hidden = true; }, 2600);
+  }
+
+  function getClinicItems(clinicId) {
+    const u = activeUser();
+    return u.items
+      .filter((x) => x.clinicId === clinicId)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+  }
+
+  function renumberClinicInstallments(clinicId) {
+    renumberClinicInstallmentsForUser(activeUser(), clinicId);
+  }
+
+  function moveAndRenumberInstallmentForUser(userObj, clinicId, movedItemId, targetSlot) {
+    if (!userObj) return;
+    const others = userObj.items
+      .filter((x) => x.clinicId === clinicId && x.kind === "installment" && x.id !== movedItemId)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+    const moved = userObj.items.find((x) => x.id === movedItemId);
+    if (moved && moved.clinicId === clinicId && moved.kind === "installment") {
+      const idx = Math.max(0, Math.min(others.length, Math.round(Number(targetSlot) || 1) - 1));
+      others.splice(idx, 0, moved);
+    }
+    others.forEach((item, i) => {
+      const num = i + 1;
+      item.order = num;
+      if (isStandardInstallmentTitle(item.title)) {
+        item.title = ordinalTitle(num);
+      }
+    });
+  }
+
+  function moveAndRenumberInstallment(clinicId, movedItemId, targetSlot) {
+    moveAndRenumberInstallmentForUser(activeUser(), clinicId, movedItemId, targetSlot);
+  }
+
+  function syncNewItemToOtherUsers(sourceUser, createdItem) {
+    const syncedNames = [];
+    state.users.forEach((other, idx) => {
+      if (other.id === sourceUser.id) return;
+      if (!other.clinics.some((c) => c.id === createdItem.clinicId)) return;
+      const mirror = {
+        ...createdItem,
+        id: `${other.id}-${createdItem.clinicId}-${Date.now()}-${idx}`
+      };
+      other.items.push(mirror);
+      if (mirror.kind === "installment") {
+        moveAndRenumberInstallmentForUser(other, mirror.clinicId, mirror.id, mirror.order);
+      }
+      syncedNames.push(other.name);
+    });
+    return syncedNames;
+  }
+
+  function syncPaymentToOtherUsers(sourceUser, sourceItem, paymentData) {
+    const syncedNames = [];
+    state.users.forEach((other) => {
+      if (other.id === sourceUser.id) return;
+      if (!other.clinics.some((c) => c.id === sourceItem.clinicId)) return;
+      const match = other.items.find(
+        (x) =>
+          x.clinicId === sourceItem.clinicId &&
+          x.kind === sourceItem.kind &&
+          (x.order === sourceItem.order || x.title === sourceItem.title)
+      );
+      if (match) {
+        match.amount = paymentData.amount;
+        match.currency = paymentData.currency;
+        match.paid = paymentData.paid;
+        match.paidDate = paymentData.paidDate;
+        match.note = paymentData.note;
+        syncedNames.push(other.name);
+      }
+    });
+    return syncedNames;
+  }
+
+  function clinicBadgeClass(clinic) {
+    if (!clinic) return "badge-cyan";
+    const c = clinic.colorClass || "";
+    if (c === "c360" || c === "amber") return "badge-amber";
+    if (c === "green") return "badge-emerald";
+    if (c === "rose") return "badge-red";
+    return "badge-cyan";
+  }
+
+  function clinicBorderColor(clinic) {
+    if (!clinic) return "#38bdf8";
+    const c = clinic.colorClass || "";
+    if (c === "c360" || c === "amber") return "var(--amber)";
+    if (c === "green") return "var(--green)";
+    if (c === "rose") return "var(--primary)";
+    return "#38bdf8";
+  }
+
+  function resetClinicBuiltIn(clinicId) {
+    const u = activeUser();
+    const clinic = u.clinics.find((c) => c.id === clinicId);
+    if (!clinic) return;
+    if (!confirm(`Reset ${clinic.name} installments & deposits back to the built-in original sheet for ${u.name}?`)) {
+      return;
+    }
+    const seed = buildSeedData();
+    const seedClinic = seed.clinics.find((c) => c.id === clinicId);
+    const seedItems = seed.items
+      .filter((x) => x.clinicId === clinicId)
+      .map((x) => ({ ...x, id: `${u.id}-${x.id}` }));
+
+    if (seedClinic) {
+      const idx = u.clinics.findIndex((c) => c.id === clinicId);
+      if (idx >= 0) u.clinics[idx] = { ...seedClinic };
+    }
+    u.items = u.items.filter((x) => x.clinicId !== clinicId).concat(seedItems);
+    saveState();
+    renderAll();
+    showToast(`${clinic.name} built-in installments restored`);
+  }
+
+  function summarizeTotals(items) {
+    const byCurr = {};
+    items.forEach((x) => {
+      if (!x.paid) return;
+      const c = x.currency || "EGP";
+      byCurr[c] = (byCurr[c] || 0) + (Number(x.amount) || 0);
+    });
+    return Object.entries(byCurr).map(([c, v]) => fmtMoney(v, c)).join(" + ") || "0";
+  }
+
+  function applyI18n() {
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const k = el.getAttribute("data-i18n");
+      el.textContent = t(k);
+    });
+    document.getElementById("langBtn").textContent = getLang() === "ar" ? "EN" : "AR";
+    document.getElementById("historySearch").placeholder =
+      getLang() === "ar" ? "ابحث في الدفعات والتواريخ..." : "Search payments, dates, notes...";
+  }
+
+  function renderHome() {
+    const u = activeUser();
+    const heroUserBadge = document.getElementById("heroUserBadge");
+    if (heroUserBadge) heroUserBadge.textContent = (u.pin ? "🔒 " : "") + u.name;
+
+    const homeClinics = document.getElementById("homeClinics");
+    const nextDueEl = document.getElementById("homeNextDue");
+    renderReminderBanner();
+    if (isUserLocked(u)) {
+      homeClinics.innerHTML = renderLockedCard(u);
+      nextDueEl.innerHTML = "";
+      return;
+    }
+
+    homeClinics.innerHTML = u.clinics.map((c) => {
+      const items = getClinicItems(c.id);
+      const deposits = items.filter((x) => x.kind === "deposit");
+      const insts = items.filter((x) => x.kind === "installment");
+      const paidInsts = insts.filter((x) => x.paid);
+      const paidCount = paidInsts.length;
+      const totalCount = insts.length || 1;
+      const pct = Math.round((paidCount / totalCount) * 100);
+      const nextUnpaid = items.find((x) => !x.paid && (Number(x.amount) > 0 || x.kind === "installment"));
+
+      return `
+        <div class="clinic-card ${esc(c.colorClass)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <h3 style="font-size:18px;">${esc(c.name)}</h3>
+              <small class="muted">${fmtMoney(c.defaultAmount, c.currency)} / Quarter</small>
+            </div>
+            <span class="badge ${clinicBadgeClass(c)}">${paidCount}/${totalCount} ${t("paidCount")}</span>
+          </div>
+
+          <div class="progress">
+            <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+            <b>${pct}%</b>
+          </div>
+
+          <div class="kpis">
+            <div>
+              <span>${t("depositsTotal")}</span>
+              <b>${esc(summarizeTotals(deposits))}</b>
+            </div>
+            <div>
+              <span>${t("installmentsTotal")}</span>
+              <b>${esc(summarizeTotals(insts))}</b>
+            </div>
+          </div>
+
+          ${nextUnpaid ? `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:var(--surface-2);">
+              <div style="min-width:0;">
+                <div style="font-size:12.5px;font-weight:700;">Next: ${esc(nextUnpaid.title)}</div>
+                <div class="muted" style="font-size:11.5px;">${nextUnpaid.dueDate ? `Due ${esc(nextUnpaid.dueDate)}` : "No due date"} • ${fmtMoney(nextUnpaid.amount, nextUnpaid.currency)}</div>
+              </div>
+              <button type="button" class="btn btn-green btn-sm" data-quick-pay="${esc(nextUnpaid.id)}">${t("markPaid")}</button>
+            </div>
+          ` : `<div class="badge badge-emerald">✓ ${t("allCaughtUp")}</div>`}
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" data-goto-clinic="${esc(c.id)}">${t("openClinic")}</button>
+            <button type="button" class="btn btn-primary btn-sm" data-add-for="${esc(c.id)}">+ ${t("addPayment")}</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // Next / Unpaid list (show next 2 upcoming unpaid per clinic so Home stays clean)
+    const unpaid = [];
+    u.clinics.forEach((c) => {
+      const cUnpaid = getClinicItems(c.id).filter((x) => !x.paid).slice(0, 2);
+      unpaid.push(...cUnpaid);
+    });
+    unpaid.sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+
+    if (!unpaid.length) {
+      nextDueEl.innerHTML = `<div class="card muted">${t("allCaughtUp")}</div>`;
+    } else {
+      nextDueEl.innerHTML = unpaid.map((item) => renderItemRow(item, true)).join("");
+    }
+  }
+
+  function renderItemRow(item, showClinicBadge) {
+    const u = activeUser();
+    const clinic = u.clinics.find((c) => c.id === item.clinicId);
+    const kindLabel = t(item.kind);
+    const kindBadgeClass = item.kind === "deposit" ? "badge-cyan" : item.kind === "maintenance" ? "badge-amber" : "";
+    const dateText = item.paid
+      ? (item.paidDate ? `Paid: ${item.paidDate}` : "Paid (no date)")
+      : (item.dueDate ? `Due: ${item.dueDate}` : "Unpaid");
+
+    return `
+      <div class="inst-row ${item.paid ? "is-paid" : "is-due"}">
+        <button type="button" class="inst-check ${item.paid ? "checked" : ""}" data-toggle-check="${esc(item.id)}" title="Toggle Paid">
+          ${item.paid ? "✓" : ""}
+        </button>
+        <div class="inst-main">
+          <div class="inst-title">
+            <span>${esc(item.title)}</span>
+            ${showClinicBadge && clinic ? `<span class="badge ${clinicBadgeClass(clinic)}">${esc(clinic.name)}</span>` : ""}
+            <span class="badge ${kindBadgeClass}">${esc(kindLabel)}</span>
+          </div>
+          <div class="inst-meta">
+            ${esc(dateText)}${!item.paid && item.snoozeUntil ? ` • 🔔 Next alert: ${esc(item.snoozeUntil)}` : ""}${item.note ? ` • ${esc(item.note)}` : ""}
+          </div>
+        </div>
+        <div class="inst-right">
+          <div class="inst-amt">${esc(fmtMoney(item.amount, item.currency))}</div>
+          <div class="inst-actions">
+            ${!item.paid ? `<button type="button" class="btn btn-green btn-sm" data-quick-pay="${esc(item.id)}">${t("markPaid")}</button>` : ""}
+            ${!item.paid && (item.kind === "installment" || item.kind === "maintenance") ? `<button type="button" class="btn btn-amber btn-sm" data-reschedule-item="${esc(item.id)}">📅 Delay</button>` : ""}
+            <button type="button" class="btn btn-sm" data-edit-item="${esc(item.id)}">${t("edit")}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderClinicsView() {
+    const u = activeUser();
+    const container = document.getElementById("clinicsViewRoot");
+    if (!container) return;
+    if (isUserLocked(u)) {
+      container.innerHTML = renderLockedCard(u);
+      return;
+    }
+    const clinicId = ensureActiveClinic();
+    const clinic = u.clinics.find((c) => c.id === clinicId);
+    if (!clinic) {
+      container.innerHTML = `<div class="card"><button type="button" class="btn btn-primary" data-open-add-clinic>${t("addShop")}</button></div>`;
+      return;
+    }
+
+    const items = getClinicItems(clinicId);
+    const filter = clinicFilters[clinicId] || "all";
+    const filtered = items.filter((x) => {
+      if (filter === "all") return true;
+      if (filter === "paid") return x.paid;
+      if (filter === "unpaid") return !x.paid;
+      return x.kind === filter;
+    });
+
+    const deposits = items.filter((x) => x.kind === "deposit");
+    const insts = items.filter((x) => x.kind === "installment");
+    const maint = items.filter((x) => x.kind === "maintenance");
+    const isBuiltIn = clinic.id === "c360" || clinic.id === "jazibya";
+
+    container.innerHTML = `
+      <div class="chips">
+        ${u.clinics.map((c) => `
+          <button type="button" class="chip ${c.id === clinicId ? "active" : ""}" data-select-clinic="${esc(c.id)}">${esc(c.name)}</button>
+        `).join("")}
+        <button type="button" class="chip" data-open-add-clinic style="border-style:dashed;color:var(--primary);">${esc(t("addShop"))}</button>
+      </div>
+
+      <div class="card stack-sm" style="border-top: 4px solid ${clinicBorderColor(clinic)};">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 style="font-size:20px;">${esc(clinic.name)}</h2>
+            <small class="muted">Quarterly: ${fmtMoney(clinic.defaultAmount, clinic.currency)} (every ${clinic.quarterMonths || 3} months)</small>
+          </div>
+          <button type="button" class="btn btn-sm" data-edit-clinic="${esc(clinic.id)}">${t("edit")}</button>
+        </div>
+        <div class="kpis three">
+          <div>
+            <span>${t("depositsTotal")}</span>
+            <b>${esc(summarizeTotals(deposits))}</b>
+          </div>
+          <div>
+            <span>${t("installmentsTotal")}</span>
+            <b>${esc(summarizeTotals(insts))}</b>
+          </div>
+          <div>
+            <span>${t("maintenance")}</span>
+            <b>${esc(summarizeTotals(maint))}</b>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" data-add-for="${esc(clinic.id)}">+ ${t("addPayment")}</button>
+          <button type="button" class="btn btn-amber btn-sm" data-add-next-quarter="${esc(clinic.id)}">${t("nextQuarter")}</button>
+          <button type="button" class="btn btn-sm" data-add-custom-for="${esc(clinic.id)}">${t("addCustomItem")}</button>
+          ${isBuiltIn ? `<button type="button" class="btn btn-danger btn-sm" data-reset-clinic="${esc(clinic.id)}">↺ ${t("resetBuiltIn")}</button>` : ""}
+        </div>
+      </div>
+
+      <div class="chips" data-clinic-chips="${esc(clinic.id)}">
+        <button type="button" class="chip ${filter === "all" ? "active" : ""}" data-cfilter="all">All (${items.length})</button>
+        <button type="button" class="chip ${filter === "unpaid" ? "active" : ""}" data-cfilter="unpaid">Unpaid (${items.filter(x => !x.paid).length})</button>
+        <button type="button" class="chip ${filter === "paid" ? "active" : ""}" data-cfilter="paid">Paid (${items.filter(x => x.paid).length})</button>
+        <button type="button" class="chip ${filter === "installment" ? "active" : ""}" data-cfilter="installment">Installments</button>
+        <button type="button" class="chip ${filter === "deposit" ? "active" : ""}" data-cfilter="deposit">Deposits</button>
+        <button type="button" class="chip ${filter === "maintenance" ? "active" : ""}" data-cfilter="maintenance">Maintenance</button>
+      </div>
+
+      <div class="stack-sm">
+        ${filtered.length ? filtered.map((x) => renderItemRow(x, false)).join("") : `<div class="card muted">No entries match this filter.</div>`}
+      </div>
+    `;
+  }
+
+  function renderHistory() {
+    const u = activeUser();
+    const chipsEl = document.getElementById("historyFilterChips");
+    const list = document.getElementById("historyList");
+    if (isUserLocked(u)) {
+      if (chipsEl) chipsEl.innerHTML = "";
+      if (list) list.innerHTML = renderLockedCard(u);
+      return;
+    }
+    if (chipsEl) {
+      chipsEl.innerHTML = `
+        <button type="button" class="chip ${historyFilter === "all" ? "active" : ""}" data-hfilter="all">All</button>
+        ${u.clinics.map((c) => `
+          <button type="button" class="chip ${historyFilter === c.id ? "active" : ""}" data-hfilter="${esc(c.id)}">${esc(c.name)}</button>
+        `).join("")}
+        <button type="button" class="chip ${historyFilter === "deposit" ? "active" : ""}" data-hfilter="deposit">Deposits</button>
+        <button type="button" class="chip ${historyFilter === "installment" ? "active" : ""}" data-hfilter="installment">Installments</button>
+        <button type="button" class="chip ${historyFilter === "maintenance" ? "active" : ""}" data-hfilter="maintenance">Maintenance</button>
+      `;
+    }
+
+    const q = historyQuery.trim().toLowerCase();
+    const clinicIds = new Set(u.clinics.map((c) => c.id));
+    const paidItems = u.items
+      .filter((x) => x.paid)
+      .filter((x) => {
+        if (clinicIds.has(historyFilter)) return x.clinicId === historyFilter;
+        if (historyFilter === "deposit" || historyFilter === "installment" || historyFilter === "maintenance") return x.kind === historyFilter;
+        return true;
+      })
+      .filter((x) => {
+        if (!q) return true;
+        const c = u.clinics.find((cl) => cl.id === x.clinicId);
+        const hay = `${x.title} ${x.paidDate} ${x.amount} ${x.currency} ${x.note || ""} ${c ? c.name : ""}`.toLowerCase();
+        return hay.includes(q);
+      })
+      .sort((a, b) => (b.paidDate || "0000").localeCompare(a.paidDate || "0000"));
+
+    list.innerHTML = paidItems.length
+      ? paidItems.map((x) => renderItemRow(x, true)).join("")
+      : `<div class="card muted">No matching payment history.</div>`;
+  }
+
+  function renderSettings() {
+    const u = activeUser();
+    const curTheme = document.documentElement.getAttribute("data-theme") || "velvet";
+    document.querySelectorAll("#themeSeg button").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-theme-val") === curTheme);
+    });
+
+    const usersList = document.getElementById("usersSettingsList");
+    if (usersList) {
+      usersList.innerHTML = state.users.map((usr) => {
+        const isActive = usr.id === u.id;
+        const locked = isUserLocked(usr);
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid ${isActive ? "var(--primary)" : "transparent"};">
+            <div style="min-width:0;">
+              <b>${usr.pin ? "🔒 " : ""}${esc(usr.name)}</b>
+              <div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;">
+                ${usr.isDefault ? `<span class="badge badge-amber">${esc(t("defaultUserTag"))}</span>` : ""}
+                ${isActive ? `<span class="badge badge-emerald">✓ ${esc(t("activeTag"))}</span>` : ""}
+                ${usr.pin ? `<span class="badge ${locked ? "badge-red" : "badge-cyan"}">${locked ? "Locked" : "Code Set"}</span>` : ""}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${!isActive ? `<button type="button" class="btn btn-primary btn-sm" data-switch-user="${esc(usr.id)}">${esc(t("switchUser"))}</button>` : ""}
+              ${isActive && usr.pin && !locked ? `<button type="button" class="btn btn-amber btn-sm" data-lock-user="${esc(usr.id)}">🔒 Lock</button>` : ""}
+              ${isActive && locked ? `<button type="button" class="btn btn-primary btn-sm" data-unlock-user="${esc(usr.id)}">🔓 Unlock</button>` : ""}
+              <button type="button" class="btn btn-sm" data-pin-user="${esc(usr.id)}">🔒 Code</button>
+              <button type="button" class="btn btn-sm" data-rename-user="${esc(usr.id)}">${esc(t("edit"))}</button>
+              ${!usr.isDefault ? `<button type="button" class="btn btn-danger btn-sm" data-del-user="${esc(usr.id)}">×</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const list = document.getElementById("clinicSettingsList");
+    if (isUserLocked(u)) {
+      list.innerHTML = `<div class="muted" style="font-size:13.5px;">🔒 Unlock ${esc(u.name)} to view or edit clinic defaults.</div>`;
+    } else {
+      list.innerHTML = u.clinics.map((c) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);">
+          <div>
+            <b>${esc(c.name)}</b>
+            <div class="muted" style="font-size:12.5px;">Default: ${fmtMoney(c.defaultAmount, c.currency)} / ${c.quarterMonths || 3} mo</div>
+          </div>
+          <button type="button" class="btn btn-sm" data-edit-clinic="${esc(c.id)}">${t("edit")}</button>
+        </div>
+      `).join("");
+    }
+  }
+
+  function renderUserPill() {
+    const u = activeUser();
+    const pill = document.getElementById("userPill");
+    if (!pill) return;
+    pill.textContent = (u.pin ? "🔒 " : "") + u.name;
+    pill.classList.toggle("secondary", !u.isDefault);
+  }
+
+  const THEMES = [
+    { id: "velvet", name: "Velvet Mode", desc: "Deep plum glass with rose accents (default)", meta: "#1d1021", sw: ["#120914", "#1d1021", "#e06ca8", "#9d4edd"] },
+    { id: "dark", name: "Dark Mode", desc: "Low-glare midnight slate & sky blue", meta: "#111824", sw: ["#090d14", "#111824", "#38bdf8", "#34d399"] },
+    { id: "light", name: "White Mode", desc: "Clean bright white daylight theme", meta: "#ffffff", sw: ["#f7f8fa", "#ffffff", "#0b6e85", "#0f172a"] }
+  ];
+
+  function applyTheme(id) {
+    const th = THEMES.find((x) => x.id === id) || THEMES[0];
+    document.documentElement.setAttribute("data-theme", th.id);
+    try { localStorage.setItem(THEME_KEY, JSON.stringify(th.id)); } catch (e) {}
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = th.meta;
+    renderSettings();
+  }
+
+  function openThemeSheet() {
+    const cur = document.documentElement.getAttribute("data-theme") || "velvet";
+    openSheet(t("themeTitle"), `
+      <div class="theme-list">
+        ${THEMES.map((th) => `
+          <button type="button" class="theme-opt ${cur === th.id ? "active" : ""}" data-pick-theme="${th.id}">
+            <span class="theme-swatches">${th.sw.map((c) => `<span style="background:${c}"></span>`).join("")}</span>
+            <span><b>${esc(th.name)}</b><small>${esc(th.desc)}</small></span>
+            ${cur === th.id ? '<span class="theme-tag">Active</span>' : ""}
+          </button>
+        `).join("")}
+      </div>
+    `);
+  }
+
+  function renderAll() {
+    applyI18n();
+    renderUserPill();
+    renderHome();
+    renderClinicsView();
+    renderHistory();
+    renderSettings();
+  }
+
+  function openUnlockUserSheet(uid, onSuccess) {
+    const targetUser = state.users.find((x) => x.id === uid);
+    if (!targetUser) return;
+    if (!isUserLocked(targetUser)) {
+      if (onSuccess) onSuccess(targetUser);
+      return;
+    }
+    openSheet(`🔒 Unlock ${targetUser.name}`, `
+      <p class="lead">Enter the secret code for <b>${esc(targetUser.name)}</b> to access their data.</p>
+      <div class="field">
+        <label>Privacy Code</label>
+        <input type="password" inputmode="numeric" id="unlockPinInput" placeholder="Enter code..." autocomplete="off" />
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="unlockPinBtn">🔓 Unlock</button>
+    `);
+    const inp = document.getElementById("unlockPinInput");
+    setTimeout(() => inp.focus(), 50);
+    function tryUnlock() {
+      if (inp.value.trim() === String(targetUser.pin)) {
+        unlockedUserIds.add(targetUser.id);
+        closeSheet();
+        if (onSuccess) {
+          onSuccess(targetUser);
+        } else {
+          renderAll();
+          showToast(`Unlocked ${targetUser.name}`);
+        }
+      } else {
+        showToast("Incorrect code");
+        inp.value = "";
+        inp.focus();
+      }
+    }
+    document.getElementById("unlockPinBtn").addEventListener("click", tryUnlock);
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") tryUnlock(); });
+  }
+
+  function openUserPinSheet(uid) {
+    const targetUser = state.users.find((x) => x.id === uid);
+    if (!targetUser) return;
+    if (isUserLocked(targetUser)) {
+      openUnlockUserSheet(uid, () => openUserPinSheet(uid));
+      return;
+    }
+    openSheet(`🔒 Privacy Code — ${targetUser.name}`, `
+      <p class="lead">${targetUser.pin ? "Update or remove the secret code that hides this user's data from others." : "Set a secret code to hide this user's clinics & payments from others."}</p>
+      <div class="field">
+        <label>New Privacy Code</label>
+        <input type="password" inputmode="numeric" id="setPinInput" placeholder="e.g. 1234" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Confirm Privacy Code</label>
+        <input type="password" inputmode="numeric" id="setPinConfirm" placeholder="Re-enter code" autocomplete="off" />
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="savePinBtn">Save Code</button>
+        ${targetUser.pin ? `<button type="button" class="btn btn-danger" id="removePinBtn">Remove Code</button>` : ""}
+      </div>
+    `);
+    document.getElementById("savePinBtn").addEventListener("click", () => {
+      const p1 = document.getElementById("setPinInput").value.trim();
+      const p2 = document.getElementById("setPinConfirm").value.trim();
+      if (!p1) { alert("Please enter a code."); return; }
+      if (p1 !== p2) { alert("Codes do not match."); return; }
+      targetUser.pin = p1;
+      unlockedUserIds.add(targetUser.id);
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast(`Privacy code saved for ${targetUser.name}`);
+    });
+    const rmBtn = document.getElementById("removePinBtn");
+    if (rmBtn) {
+      rmBtn.addEventListener("click", () => {
+        if (confirm(`Remove privacy code from ${targetUser.name}?`)) {
+          targetUser.pin = "";
+          unlockedUserIds.delete(targetUser.id);
+          saveState();
+          closeSheet();
+          renderAll();
+          showToast("Privacy code removed");
+        }
+      });
+    }
+  }
+
+  function openUsersSheet() {
+    const u = activeUser();
+    openSheet(t("usersTitle"), `
+      <div class="stack-sm">
+        ${state.users.map((usr) => {
+          const isActive = usr.id === u.id;
+          const locked = isUserLocked(usr);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 12px;border-radius:12px;background:var(--surface-2);border:1.5px solid ${isActive ? "var(--primary)" : "var(--border)"};">
+              <div style="min-width:0;">
+                <b>${usr.pin ? "🔒 " : ""}${esc(usr.name)}</b>
+                <div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;">
+                  ${usr.isDefault ? `<span class="badge badge-amber">${esc(t("defaultUserTag"))}</span>` : ""}
+                  ${isActive ? `<span class="badge badge-emerald">✓ ${esc(t("activeTag"))}</span>` : ""}
+                  ${usr.pin ? `<span class="badge ${locked ? "badge-red" : "badge-cyan"}">${locked ? "Locked" : "Code Set"}</span>` : ""}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${!isActive ? `<button type="button" class="btn btn-primary btn-sm" data-switch-user="${esc(usr.id)}">${esc(t("switchUser"))}</button>` : ""}
+                ${isActive && usr.pin && !locked ? `<button type="button" class="btn btn-amber btn-sm" data-lock-user="${esc(usr.id)}">🔒 Lock</button>` : ""}
+                ${isActive && locked ? `<button type="button" class="btn btn-primary btn-sm" data-unlock-user="${esc(usr.id)}">🔓 Unlock</button>` : ""}
+                <button type="button" class="btn btn-sm" data-pin-user="${esc(usr.id)}">🔒 Code</button>
+                <button type="button" class="btn btn-sm" data-rename-user="${esc(usr.id)}">${esc(t("edit"))}</button>
+                ${!usr.isDefault ? `<button type="button" class="btn btn-danger btn-sm" data-del-user="${esc(usr.id)}">×</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="sheetAddUserBtn">${esc(t("addUser"))}</button>
+    `);
+    document.getElementById("sheetAddUserBtn").addEventListener("click", openAddUserSheet);
+  }
+
+  function openAddUserSheet() {
+    openSheet(t("addUser"), `
+      <div class="field">
+        <label>Person Name</label>
+        <input type="text" id="newUserName" placeholder="e.g. Partner / Dr. Ahmed" />
+      </div>
+      <div class="field">
+        <label>Privacy Code (optional — hides data from others)</label>
+        <input type="password" inputmode="numeric" id="newUserPin" placeholder="Leave blank for no lock" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Initial Clinics &amp; Installments</label>
+        <select id="newUserMode">
+          <option value="copy">Exact same clinics, dates &amp; values (copy from default user)</option>
+          <option value="unpaid">Same clinics, dates &amp; values (start all Unpaid)</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="createUserBtn">Create User &amp; Open</button>
+    `);
+
+    document.getElementById("createUserBtn").addEventListener("click", () => {
+      const name = document.getElementById("newUserName").value.trim();
+      if (!name) {
+        alert("Please enter a person name.");
+        return;
+      }
+      const pin = document.getElementById("newUserPin").value.trim();
+      const mode = document.getElementById("newUserMode").value;
+      const defaultUser = state.users.find((x) => x.isDefault) || state.users[0];
+      const newId = "u-" + Date.now();
+      const clonedClinics = JSON.parse(JSON.stringify(defaultUser.clinics));
+      const clonedItems = JSON.parse(JSON.stringify(defaultUser.items)).map((item, idx) => ({
+        ...item,
+        id: `${newId}-${idx}-${item.clinicId}`,
+        paid: mode === "unpaid" ? false : item.paid,
+        paidDate: mode === "unpaid" ? "" : item.paidDate
+      }));
+
+      state.users.push({
+        id: newId,
+        name,
+        pin,
+        isDefault: false,
+        clinics: clonedClinics,
+        items: clonedItems
+      });
+      if (pin) unlockedUserIds.add(newId);
+      state.activeUserId = newId;
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast(`Switched to ${name}`);
+    });
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll(".tab").forEach((b) => {
+      b.setAttribute("aria-current", b.getAttribute("data-tab") === tab ? "page" : "false");
+    });
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    const target = document.getElementById(`view-${tab}`);
+    if (target) target.classList.add("active");
+
+    const u = activeUser();
+    const curClinic = u.clinics.find((c) => c.id === ensureActiveClinic());
+    const titles = {
+      home: [t("appName"), t("designedBy")],
+      clinics: [curClinic ? curClinic.name : t("tabClinics"), "Quarterly Installments & Deposits"],
+      history: [t("tabHistory"), "All Recorded Payments"],
+      settings: [t("tabSettings"), t("designedBy")]
+    };
+    const [title, sub] = titles[tab] || titles.home;
+    document.getElementById("appbarTitle").textContent = title;
+    document.getElementById("appbarSub").textContent = sub;
+    window.scrollTo(0, 0);
+  }
+
+  // Modal helpers
+  function openSheet(title, html) {
+    document.getElementById("sheetTitle").textContent = title;
+    const body = document.getElementById("sheetBody");
+    body.innerHTML = html;
+    document.getElementById("sheetBackdrop").hidden = false;
+  }
+
+  function closeSheet() {
+    document.getElementById("sheetBackdrop").hidden = true;
+    document.getElementById("sheetBody").innerHTML = "";
+  }
+
+  function openAddPaymentSheet(preClinicId, preItemId) {
+    const u = activeUser();
+    const clinicId = preClinicId || (preItemId && u.items.find(x => x.id === preItemId)?.clinicId) || u.clinics[0].id;
+    const clinic = u.clinics.find((c) => c.id === clinicId) || u.clinics[0];
+
+    function buildTargetOptions(cid, selectedId) {
+      const items = getClinicItems(cid);
+      const unpaid = items.filter((x) => !x.paid);
+      const paid = items.filter((x) => x.paid);
+      let opts = "";
+      if (unpaid.length) {
+        opts += `<optgroup label="Unpaid / Upcoming">` +
+          unpaid.map((x) => `<option value="${esc(x.id)}" ${x.id === selectedId ? "selected" : ""}>${esc(x.title)} (${fmtMoney(x.amount || clinic.defaultAmount, x.currency)})</option>`).join("") +
+          `</optgroup>`;
+      }
+      opts += `<option value="__new__" ${selectedId === "__new__" ? "selected" : ""}>+ Create New Installment / Entry</option>`;
+      if (paid.length) {
+        opts += `<optgroup label="Already Paid (Update)">` +
+          paid.slice().reverse().map((x) => `<option value="${esc(x.id)}" ${x.id === selectedId ? "selected" : ""}>✓ ${esc(x.title)} (${x.paidDate || "no date"})</option>`).join("") +
+          `</optgroup>`;
+      }
+      return opts;
+    }
+
+    const defaultItem = preItemId
+      ? u.items.find((x) => x.id === preItemId)
+      : getClinicItems(clinicId).find((x) => !x.paid);
+
+    const initNextNum = getClinicItems(clinicId).filter((x) => x.kind === "installment").length + 1;
+    const initAmt = defaultItem ? (defaultItem.amount || clinic.defaultAmount) : clinic.defaultAmount;
+    const initCurr = defaultItem ? defaultItem.currency : clinic.currency;
+    const initDate = (defaultItem && defaultItem.paidDate) || todayIso();
+
+    openSheet(t("addPayment"), `
+      <div class="field">
+        <label>Clinic / Shop</label>
+        <select id="payClinic">
+          ${u.clinics.map((c) => `<option value="${esc(c.id)}" ${c.id === clinicId ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label>Installment / Entry to Check</label>
+        <select id="payTarget">${buildTargetOptions(clinicId, defaultItem ? defaultItem.id : "__new__")}</select>
+      </div>
+      <div class="field" id="payNewTitleWrap" ${defaultItem ? "hidden" : ""}>
+        <label>Installment Number (auto-formats name)</label>
+        <input type="number" min="1" step="1" id="payNewNum" value="${esc(initNextNum)}" placeholder="e.g. 13" />
+        <small class="muted" id="payNewPreview">Will create: ${esc(ordinalTitle(initNextNum))}</small>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Amount Paid</label>
+          <input type="number" step="0.01" id="payAmount" value="${esc(initAmt)}" />
+        </div>
+        <div class="field">
+          <label>Currency</label>
+          <select id="payCurrency">
+            <option value="EGP" ${initCurr === "EGP" ? "selected" : ""}>EGP</option>
+            <option value="USD" ${initCurr === "USD" ? "selected" : ""}>USD</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Date Paid</label>
+        <input type="date" id="payDate" value="${esc(initDate)}" />
+      </div>
+      <label class="check-toggle">
+        <span>Check as Paid (✓)</span>
+        <input type="checkbox" id="payChecked" checked />
+      </label>
+      <div class="field">
+        <label>Note (optional)</label>
+        <input type="text" id="payNote" value="${esc(defaultItem ? defaultItem.note : "")}" placeholder="Receipt #, method, etc." />
+      </div>
+      ${state.users.length > 1 ? `
+        <label class="check-toggle">
+          <span>Also sync to ${esc(state.users.filter((x) => x.id !== u.id).map((x) => x.name).join(", "))}</span>
+          <input type="checkbox" id="paySyncOthers" checked />
+        </label>
+      ` : ""}
+      <button class="btn btn-primary btn-block" id="paySaveBtn" type="button">✓ Save Payment &amp; Check Installment</button>
+    `);
+
+    const clinicSel = document.getElementById("payClinic");
+    const targetSel = document.getElementById("payTarget");
+    const newWrap = document.getElementById("payNewTitleWrap");
+    const newNumEl = document.getElementById("payNewNum");
+    const newPrevEl = document.getElementById("payNewPreview");
+    const amtEl = document.getElementById("payAmount");
+    const currEl = document.getElementById("payCurrency");
+    const noteEl = document.getElementById("payNote");
+
+    function refreshPayNewPreview() {
+      const nextFallback = getClinicItems(clinicSel.value).filter((x) => x.kind === "installment").length + 1;
+      const num = parseInt(newNumEl.value, 10) || nextFallback;
+      newPrevEl.textContent = `Will create: ${ordinalTitle(num)}`;
+    }
+    newNumEl.addEventListener("input", refreshPayNewPreview);
+
+    clinicSel.addEventListener("change", () => {
+      const cid = clinicSel.value;
+      const cl = u.clinics.find((c) => c.id === cid);
+      const nextUnpaid = getClinicItems(cid).find((x) => !x.paid);
+      targetSel.innerHTML = buildTargetOptions(cid, nextUnpaid ? nextUnpaid.id : "__new__");
+      newNumEl.value = getClinicItems(cid).filter((x) => x.kind === "installment").length + 1;
+      refreshPayNewPreview();
+      targetSel.dispatchEvent(new Event("change"));
+      if (!nextUnpaid && cl) {
+        amtEl.value = cl.defaultAmount;
+        currEl.value = cl.currency;
+      }
+    });
+
+    targetSel.addEventListener("change", () => {
+      const tid = targetSel.value;
+      newWrap.hidden = tid !== "__new__";
+      const cl = u.clinics.find((c) => c.id === clinicSel.value);
+      if (tid === "__new__") {
+        newNumEl.value = getClinicItems(clinicSel.value).filter((x) => x.kind === "installment").length + 1;
+        refreshPayNewPreview();
+        if (cl) { amtEl.value = cl.defaultAmount; currEl.value = cl.currency; }
+        noteEl.value = "";
+      } else {
+        const it = u.items.find((x) => x.id === tid);
+        if (it) {
+          amtEl.value = it.amount || (cl ? cl.defaultAmount : 0);
+          currEl.value = it.currency || "EGP";
+          noteEl.value = it.note || "";
+        }
+      }
+    });
+
+    document.getElementById("paySaveBtn").addEventListener("click", () => {
+      const cid = clinicSel.value;
+      const tid = targetSel.value;
+      const amount = parseFloat(amtEl.value) || 0;
+      const currency = currEl.value;
+      const paidDate = document.getElementById("payDate").value;
+      const checked = document.getElementById("payChecked").checked;
+      const note = noteEl.value.trim();
+
+      const syncOthersEl = document.getElementById("paySyncOthers");
+      const shouldSync = syncOthersEl ? syncOthersEl.checked : false;
+      let synced = [];
+
+      if (tid === "__new__") {
+        const insts = getClinicItems(cid).filter((x) => x.kind === "installment");
+        const nextNum = insts.length + 1;
+        const num = parseInt(newNumEl.value, 10) || nextNum;
+        const created = {
+          id: `${u.id}-${cid}-${Date.now()}`,
+          clinicId: cid,
+          kind: "installment",
+          order: num,
+          title: ordinalTitle(num),
+          amount,
+          currency,
+          paid: checked,
+          paidDate: checked ? paidDate : "",
+          dueDate: paidDate,
+          note
+        };
+        u.items.push(created);
+        moveAndRenumberInstallment(cid, created.id, num);
+        if (shouldSync) {
+          synced = syncNewItemToOtherUsers(u, created);
+        }
+      } else {
+        const it = u.items.find((x) => x.id === tid);
+        if (it) {
+          it.amount = amount;
+          it.currency = currency;
+          it.paid = checked;
+          it.paidDate = checked ? paidDate : "";
+          it.note = note;
+          if (shouldSync) {
+            synced = syncPaymentToOtherUsers(u, it, {
+              amount,
+              currency,
+              paid: checked,
+              paidDate: checked ? paidDate : "",
+              note
+            });
+          }
+        }
+      }
+      saveState();
+      closeSheet();
+      renderAll();
+      const baseMsg = checked ? `Checked paid (${paidDate})` : "Saved";
+      showToast(synced.length ? `${baseMsg} • Synced to ${synced.join(", ")}` : baseMsg);
+    });
+  }
+
+  function openEditItemSheet(itemId, newForClinicId) {
+    const u = activeUser();
+    const isNew = !itemId;
+    const initClinic = u.clinics.find((c) => c.id === (newForClinicId || ensureActiveClinic())) || u.clinics[0];
+    const nextInstNum = getClinicItems(initClinic.id).filter((x) => x.kind === "installment").length + 1;
+    const item = isNew ? {
+      id: `${u.id}-${initClinic.id}-${Date.now()}`,
+      clinicId: initClinic.id,
+      kind: "installment",
+      order: nextInstNum,
+      title: "",
+      amount: initClinic.defaultAmount,
+      currency: initClinic.currency,
+      paid: false,
+      paidDate: "",
+      dueDate: todayIso(),
+      note: ""
+    } : u.items.find((x) => x.id === itemId);
+
+    if (!item) return;
+    const prevClinicId = item.clinicId;
+    const prevOrder = item.order;
+
+    openSheet(isNew ? "New Entry" : `Edit: ${item.title}`, `
+      <div class="field">
+        <label>Clinic / Shop</label>
+        <select id="edClinic">
+          ${u.clinics.map((c) => `<option value="${esc(c.id)}" ${c.id === item.clinicId ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Type</label>
+          <select id="edKind">
+            <option value="installment" ${item.kind === "installment" ? "selected" : ""}>Installment</option>
+            <option value="deposit" ${item.kind === "deposit" ? "selected" : ""}>Deposit / Down Payment</option>
+            <option value="maintenance" ${item.kind === "maintenance" ? "selected" : ""}>Maintenance</option>
+          </select>
+        </div>
+        <div class="field" id="edOrderWrap" ${isNew && item.kind === "installment" ? "hidden" : ""}>
+          <label>Sort Order</label>
+          <input type="number" step="0.1" id="edOrder" value="${esc(item.order)}" />
+        </div>
+      </div>
+      <div class="field" id="edInstNumWrap" ${isNew && item.kind === "installment" ? "" : "hidden"}>
+        <label>Installment Number (enter number only, e.g. 13, 14)</label>
+        <input type="number" min="1" step="1" id="edInstNum" value="${esc(nextInstNum)}" />
+        <small class="muted" id="edInstPreview">Will create: ${esc(ordinalTitle(nextInstNum))}</small>
+      </div>
+      <div class="field" id="edTitleWrap" ${isNew && item.kind === "installment" ? "hidden" : ""}>
+        <label>Title</label>
+        <input type="text" id="edTitle" value="${esc(item.title)}" placeholder="e.g. 12th Installment or Down payment" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Amount</label>
+          <input type="number" step="0.01" id="edAmount" value="${esc(item.amount)}" />
+        </div>
+        <div class="field">
+          <label>Currency</label>
+          <select id="edCurrency">
+            <option value="EGP" ${item.currency === "EGP" ? "selected" : ""}>EGP</option>
+            <option value="USD" ${item.currency === "USD" ? "selected" : ""}>USD</option>
+          </select>
+        </div>
+      </div>
+      <label class="check-toggle">
+        <span>Paid / Checked (✓)</span>
+        <input type="checkbox" id="edPaid" ${item.paid ? "checked" : ""} />
+      </label>
+      <div class="field-row">
+        <div class="field">
+          <label>Date Paid</label>
+          <input type="date" id="edPaidDate" value="${esc(item.paidDate)}" />
+        </div>
+        <div class="field">
+          <label>Due Date</label>
+          <input type="date" id="edDueDate" value="${esc(item.dueDate)}" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Note</label>
+        <textarea id="edNote">${esc(item.note || "")}</textarea>
+      </div>
+      ${isNew && state.users.length > 1 ? `
+        <label class="check-toggle">
+          <span>Also add to ${esc(state.users.filter((x) => x.id !== u.id).map((x) => x.name).join(", "))}</span>
+          <input type="checkbox" id="edSyncOthers" checked />
+        </label>
+      ` : ""}
+      <div class="btn-row">
+        <button class="btn btn-primary" id="edSaveBtn" type="button">Save Changes</button>
+        ${!isNew ? `<button class="btn btn-danger" id="edDelBtn" type="button">Delete</button>` : ""}
+      </div>
+    `);
+
+    const edClinicEl = document.getElementById("edClinic");
+    const edKindEl = document.getElementById("edKind");
+    const edOrderWrap = document.getElementById("edOrderWrap");
+    const edInstNumWrap = document.getElementById("edInstNumWrap");
+    const edTitleWrap = document.getElementById("edTitleWrap");
+    const edInstNumEl = document.getElementById("edInstNum");
+    const edInstPrevEl = document.getElementById("edInstPreview");
+
+    function syncNewEntryFields() {
+      const showQuickInst = isNew && edKindEl.value === "installment";
+      edInstNumWrap.hidden = !showQuickInst;
+      edOrderWrap.hidden = showQuickInst;
+      edTitleWrap.hidden = showQuickInst;
+      if (showQuickInst) {
+        const cid = edClinicEl.value;
+        const fallback = getClinicItems(cid).filter((x) => x.kind === "installment").length + 1;
+        const num = parseInt(edInstNumEl.value, 10) || fallback;
+        edInstPrevEl.textContent = `Will create: ${ordinalTitle(num)}`;
+      }
+    }
+
+    edKindEl.addEventListener("change", syncNewEntryFields);
+    edInstNumEl.addEventListener("input", syncNewEntryFields);
+    edClinicEl.addEventListener("change", () => {
+      if (isNew) {
+        const cl = u.clinics.find((c) => c.id === edClinicEl.value);
+        if (cl) {
+          document.getElementById("edAmount").value = cl.defaultAmount;
+          document.getElementById("edCurrency").value = cl.currency;
+        }
+        const nextN = getClinicItems(edClinicEl.value).filter((x) => x.kind === "installment").length + 1;
+        edInstNumEl.value = nextN;
+        syncNewEntryFields();
+      }
+    });
+
+    document.getElementById("edSaveBtn").addEventListener("click", () => {
+      const targetClinicId = edClinicEl.value;
+      const kind = edKindEl.value;
+      const fallbackNext = getClinicItems(targetClinicId).filter((x) => x.kind === "installment").length + 1;
+
+      let orderVal = parseFloat(document.getElementById("edOrder").value) || 0;
+      let titleVal = document.getElementById("edTitle").value.trim();
+
+      if (isNew && kind === "installment") {
+        const num = parseInt(edInstNumEl.value, 10) || fallbackNext;
+        orderVal = num;
+        titleVal = ordinalTitle(num);
+      } else if (kind === "installment") {
+        const numMatch = titleVal.match(/^(\d+)\s*(st|nd|rd|th)?$/i);
+        if (numMatch) {
+          const typedNum = parseInt(numMatch[1], 10) || orderVal || fallbackNext;
+          titleVal = ordinalTitle(typedNum);
+          if (orderVal === prevOrder) orderVal = typedNum;
+        } else if (!titleVal) {
+          titleVal = ordinalTitle(Math.max(1, Math.round(orderVal) || fallbackNext));
+        }
+      } else if (!titleVal) {
+        titleVal = kind === "deposit" ? "Down payment" : "Maintenance";
+      }
+
+      const updated = {
+        id: item.id,
+        clinicId: targetClinicId,
+        kind,
+        order: orderVal,
+        title: titleVal,
+        amount: parseFloat(document.getElementById("edAmount").value) || 0,
+        currency: document.getElementById("edCurrency").value,
+        paid: document.getElementById("edPaid").checked,
+        paidDate: document.getElementById("edPaidDate").value,
+        dueDate: document.getElementById("edDueDate").value,
+        note: document.getElementById("edNote").value.trim()
+      };
+      if (isNew) {
+        u.items.push(updated);
+      } else {
+        const idx = u.items.findIndex((x) => x.id === item.id);
+        if (idx >= 0) u.items[idx] = updated;
+      }
+
+      if (updated.kind === "installment") {
+        if (isNew || updated.order !== prevOrder || updated.clinicId !== prevClinicId) {
+          moveAndRenumberInstallment(updated.clinicId, updated.id, updated.order);
+        } else {
+          renumberClinicInstallments(updated.clinicId);
+        }
+      }
+      if (!isNew && prevClinicId !== updated.clinicId && item.kind === "installment") {
+        renumberClinicInstallments(prevClinicId);
+      }
+
+      let synced = [];
+      if (isNew) {
+        const edSyncEl = document.getElementById("edSyncOthers");
+        if (edSyncEl && edSyncEl.checked) {
+          synced = syncNewItemToOtherUsers(u, updated);
+        }
+      }
+
+      saveState();
+      closeSheet();
+      renderAll();
+      showToast(synced.length ? `Saved & synced to ${synced.join(", ")}` : "Saved & ordered");
+    });
+
+    const delBtn = document.getElementById("edDelBtn");
+    if (delBtn) {
+      delBtn.addEventListener("click", () => {
+        if (confirm(`Delete "${item.title}"?`)) {
+          u.items = u.items.filter((x) => x.id !== item.id);
+          if (item.kind === "installment") {
+            renumberClinicInstallments(item.clinicId);
+          }
+          saveState();
+          closeSheet();
+          renderAll();
+          showToast(item.kind === "installment" ? "Deleted & renumbered installments" : "Deleted");
+        }
+      });
+    }
+  }
+
+  function openAddClinicSheet() {
+    openSheet(t("addShop"), `
+      <div class="field">
+        <label>Shop / Clinic Name</label>
+        <input type="text" id="newClName" placeholder="e.g. Maadi Shop / New Clinic" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Installment Amount</label>
+          <input type="number" step="0.01" id="newClAmt" value="0" />
+        </div>
+        <div class="field">
+          <label>Currency</label>
+          <select id="newClCurr">
+            <option value="EGP" selected>EGP</option>
+            <option value="USD">USD</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Every (months)</label>
+          <input type="number" min="1" id="newClMonths" value="3" />
+        </div>
+        <div class="field">
+          <label>Accent Color</label>
+          <select id="newClColor">
+            <option value="amber">Amber</option>
+            <option value="cyan">Cyan</option>
+            <option value="rose">Rose</option>
+            <option value="green">Emerald</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Down Payment (optional)</label>
+          <input type="number" step="0.01" id="newClDeposit" value="0" />
+        </div>
+        <div class="field">
+          <label>Down Payment Currency</label>
+          <select id="newClDepCurr">
+            <option value="USD">USD</option>
+            <option value="EGP">EGP</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Initial Installments</label>
+          <input type="number" min="0" max="36" id="newClCount" value="1" />
+        </div>
+        <div class="field">
+          <label>First Due Date</label>
+          <input type="date" id="newClFirstDate" value="${esc(todayIso())}" />
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" id="newClSaveBtn" type="button">Create Shop / Clinic</button>
+    `);
+
+    document.getElementById("newClSaveBtn").addEventListener("click", () => {
+      const name = document.getElementById("newClName").value.trim();
+      if (!name) {
+        alert("Please enter a shop or clinic name.");
+        return;
+      }
+      const u = activeUser();
+      const cid = "shop-" + Date.now();
+      const defaultAmount = parseFloat(document.getElementById("newClAmt").value) || 0;
+      const currency = document.getElementById("newClCurr").value;
+      const quarterMonths = parseInt(document.getElementById("newClMonths").value, 10) || 3;
+      const colorClass = document.getElementById("newClColor").value;
+      const depAmt = parseFloat(document.getElementById("newClDeposit").value) || 0;
+      const depCurr = document.getElementById("newClDepCurr").value;
+      const count = Math.max(0, Math.min(36, parseInt(document.getElementById("newClCount").value, 10) || 0));
+      const firstDate = document.getElementById("newClFirstDate").value || todayIso();
+
+      u.clinics.push({
+        id: cid,
+        name,
+        defaultAmount,
+        currency,
+        quarterMonths,
+        colorClass
+      });
+
+      if (depAmt > 0) {
+        u.items.push({
+          id: `${u.id}-${cid}-dp-${Date.now()}`,
+          clinicId: cid,
+          kind: "deposit",
+          order: 0,
+          title: "Down payment",
+          amount: depAmt,
+          currency: depCurr,
+          paid: true,
+          paidDate: firstDate,
+          dueDate: firstDate,
+          note: ""
+        });
+      }
+
+      for (let i = 1; i <= count; i++) {
+        const due = i === 1 ? firstDate : addMonthsIso(firstDate, quarterMonths * (i - 1));
+        u.items.push({
+          id: `${u.id}-${cid}-${i}-${Date.now()}`,
+          clinicId: cid,
+          kind: "installment",
+          order: i,
+          title: ordinalTitle(i),
+          amount: defaultAmount,
+          currency,
+          paid: false,
+          paidDate: "",
+          dueDate: due,
+          note: ""
+        });
+      }
+
+      activeClinicId = cid;
+      saveState();
+      closeSheet();
+      renderAll();
+      switchTab("clinics");
+      showToast(`Added ${name}`);
+    });
+  }
+
+  function openEditClinicSheet(clinicId) {
+    const u = activeUser();
+    const clinic = u.clinics.find((c) => c.id === clinicId);
+    if (!clinic) return;
+    openSheet(`Edit ${clinic.name}`, `
+      <div class="field">
+        <label>Shop / Clinic Name</label>
+        <input type="text" id="clName" value="${esc(clinic.name)}" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Default Installment</label>
+          <input type="number" step="0.01" id="clAmt" value="${esc(clinic.defaultAmount)}" />
+        </div>
+        <div class="field">
+          <label>Currency</label>
+          <select id="clCurr">
+            <option value="EGP" ${clinic.currency === "EGP" ? "selected" : ""}>EGP</option>
+            <option value="USD" ${clinic.currency === "USD" ? "selected" : ""}>USD</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Quarter Interval (months)</label>
+        <input type="number" id="clMonths" value="${esc(clinic.quarterMonths || 3)}" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="clSaveBtn" type="button">Save Clinic</button>
+        ${u.clinics.length > 1 ? `<button class="btn btn-danger" id="clDelBtn" type="button">Delete</button>` : ""}
+      </div>
+    `);
+
+    document.getElementById("clSaveBtn").addEventListener("click", () => {
+      clinic.name = document.getElementById("clName").value.trim() || clinic.name;
+      clinic.defaultAmount = parseFloat(document.getElementById("clAmt").value) || 0;
+      clinic.currency = document.getElementById("clCurr").value;
+      clinic.quarterMonths = parseInt(document.getElementById("clMonths").value, 10) || 3;
+      saveState();
+      closeSheet();
+      renderAll();
+      if (currentTab === "clinics") switchTab("clinics");
+      showToast("Clinic updated");
+    });
+
+    const delClBtn = document.getElementById("clDelBtn");
+    if (delClBtn) {
+      delClBtn.addEventListener("click", () => {
+        if (confirm(`Delete "${clinic.name}" and all its installments & deposits?`)) {
+          u.clinics = u.clinics.filter((c) => c.id !== clinic.id);
+          u.items = u.items.filter((x) => x.clinicId !== clinic.id);
+          if (historyFilter === clinic.id) historyFilter = "all";
+          ensureActiveClinic();
+          saveState();
+          closeSheet();
+          renderAll();
+          if (currentTab === "clinics") switchTab("clinics");
+          showToast(`Deleted ${clinic.name}`);
+        }
+      });
+    }
+  }
+
+  function addNextQuarter(clinicId) {
+    const u = activeUser();
+    const clinic = u.clinics.find((c) => c.id === clinicId);
+    if (!clinic) return;
+    renumberClinicInstallments(clinicId);
+    const insts = getClinicItems(clinicId).filter((x) => x.kind === "installment");
+    const nextNum = insts.length + 1;
+    const last = insts[insts.length - 1];
+    const baseDate = (last && (last.dueDate || last.paidDate)) || todayIso();
+    const nextDue = addMonthsIso(baseDate, clinic.quarterMonths || 3);
+
+    const created = {
+      id: `${u.id}-${clinicId}-q-${Date.now()}`,
+      clinicId,
+      kind: "installment",
+      order: nextNum,
+      title: ordinalTitle(nextNum),
+      amount: clinic.defaultAmount,
+      currency: clinic.currency,
+      paid: false,
+      paidDate: "",
+      dueDate: nextDue,
+      note: "Quarterly installment"
+    };
+    u.items.push(created);
+    const synced = syncNewItemToOtherUsers(u, created);
+    saveState();
+    renderAll();
+    showToast(
+      synced.length
+        ? `Added ${ordinalTitle(nextNum)} (also added to ${synced.join(", ")})`
+        : `Added ${ordinalTitle(nextNum)} (Due ${nextDue})`
+    );
+  }
+
+  // Event delegation
+  document.addEventListener("click", (e) => {
+    const tabBtn = e.target.closest("[data-tab]");
+    if (tabBtn) { switchTab(tabBtn.getAttribute("data-tab")); return; }
+
+    const gotoClinicBtn = e.target.closest("[data-goto-clinic]");
+    if (gotoClinicBtn) {
+      activeClinicId = gotoClinicBtn.getAttribute("data-goto-clinic");
+      renderClinicsView();
+      switchTab("clinics");
+      return;
+    }
+
+    const selectClinicBtn = e.target.closest("[data-select-clinic]");
+    if (selectClinicBtn) {
+      activeClinicId = selectClinicBtn.getAttribute("data-select-clinic");
+      renderClinicsView();
+      switchTab("clinics");
+      return;
+    }
+
+    const openAddClinicBtn = e.target.closest("[data-open-add-clinic]");
+    if (openAddClinicBtn) { openAddClinicSheet(); return; }
+
+    const quickPay = e.target.closest("[data-quick-pay]");
+    if (quickPay) { openAddPaymentSheet(null, quickPay.getAttribute("data-quick-pay")); return; }
+
+    const snoozeBtn = e.target.closest("[data-snooze-item]");
+    if (snoozeBtn) { snoozeItemReminder(snoozeBtn.getAttribute("data-snooze-item")); return; }
+
+    const reschedBtn = e.target.closest("[data-reschedule-item]");
+    if (reschedBtn) { openRescheduleSheet(reschedBtn.getAttribute("data-reschedule-item")); return; }
+
+    const icsBtn = e.target.closest("[data-ics-item]");
+    if (icsBtn) { downloadReminderIcs(icsBtn.getAttribute("data-ics-item")); return; }
+
+    const addFor = e.target.closest("[data-add-for]");
+    if (addFor) { openAddPaymentSheet(addFor.getAttribute("data-add-for"), null); return; }
+
+    const addCustomFor = e.target.closest("[data-add-custom-for]");
+    if (addCustomFor) { openEditItemSheet(null, addCustomFor.getAttribute("data-add-custom-for")); return; }
+
+    const nextQ = e.target.closest("[data-add-next-quarter]");
+    if (nextQ) { addNextQuarter(nextQ.getAttribute("data-add-next-quarter")); return; }
+
+    const resetClinicBtn = e.target.closest("[data-reset-clinic]");
+    if (resetClinicBtn) { resetClinicBuiltIn(resetClinicBtn.getAttribute("data-reset-clinic")); return; }
+
+    const unlockUserBtn = e.target.closest("[data-unlock-user]");
+    if (unlockUserBtn) {
+      openUnlockUserSheet(unlockUserBtn.getAttribute("data-unlock-user"));
+      return;
+    }
+
+    const lockUserBtn = e.target.closest("[data-lock-user]");
+    if (lockUserBtn) {
+      const uid = lockUserBtn.getAttribute("data-lock-user");
+      unlockedUserIds.delete(uid);
+      closeSheet();
+      renderAll();
+      showToast("Account locked");
+      return;
+    }
+
+    const pinUserBtn = e.target.closest("[data-pin-user]");
+    if (pinUserBtn) {
+      openUserPinSheet(pinUserBtn.getAttribute("data-pin-user"));
+      return;
+    }
+
+    const openUsersBtn = e.target.closest("[data-open-users]");
+    if (openUsersBtn) {
+      openUsersSheet();
+      return;
+    }
+
+    const switchUserBtn = e.target.closest("[data-switch-user]");
+    if (switchUserBtn) {
+      const uid = switchUserBtn.getAttribute("data-switch-user");
+      const targetUser = state.users.find((x) => x.id === uid);
+      if (targetUser) {
+        const doSwitch = () => {
+          state.activeUserId = uid;
+          saveState();
+          closeSheet();
+          renderAll();
+          showToast(`Switched to ${targetUser.name}`);
+        };
+        if (isUserLocked(targetUser)) {
+          openUnlockUserSheet(uid, doSwitch);
+        } else {
+          doSwitch();
+        }
+      }
+      return;
+    }
+
+    const renameUserBtn = e.target.closest("[data-rename-user]");
+    if (renameUserBtn) {
+      const uid = renameUserBtn.getAttribute("data-rename-user");
+      const targetUser = state.users.find((x) => x.id === uid);
+      if (targetUser) {
+        const doRename = () => {
+          const nextName = prompt("Rename user:", targetUser.name);
+          if (nextName && nextName.trim()) {
+            targetUser.name = nextName.trim();
+            saveState();
+            renderAll();
+            if (!document.getElementById("sheetBackdrop").hidden) openUsersSheet();
+            showToast("User renamed");
+          }
+        };
+        if (isUserLocked(targetUser)) {
+          openUnlockUserSheet(uid, doRename);
+        } else {
+          doRename();
+        }
+      }
+      return;
+    }
+
+    const delUserBtn = e.target.closest("[data-del-user]");
+    if (delUserBtn) {
+      const uid = delUserBtn.getAttribute("data-del-user");
+      const targetUser = state.users.find((x) => x.id === uid);
+      if (targetUser && !targetUser.isDefault) {
+        const doDel = () => {
+          if (confirm(`Delete user "${targetUser.name}" and all their records?`)) {
+            state.users = state.users.filter((x) => x.id !== uid);
+            unlockedUserIds.delete(uid);
+            if (state.activeUserId === uid) {
+              state.activeUserId = state.users[0].id;
+            }
+            saveState();
+            renderAll();
+            if (!document.getElementById("sheetBackdrop").hidden) openUsersSheet();
+            showToast("User deleted");
+          }
+        };
+        if (isUserLocked(targetUser)) {
+          openUnlockUserSheet(uid, doDel);
+        } else {
+          doDel();
+        }
+      }
+      return;
+    }
+
+    const editItem = e.target.closest("[data-edit-item]");
+    if (editItem) { openEditItemSheet(editItem.getAttribute("data-edit-item"), null); return; }
+
+    const editClinic = e.target.closest("[data-edit-clinic]");
+    if (editClinic) { openEditClinicSheet(editClinic.getAttribute("data-edit-clinic")); return; }
+
+    const toggleCheck = e.target.closest("[data-toggle-check]");
+    if (toggleCheck) {
+      const id = toggleCheck.getAttribute("data-toggle-check");
+      const it = activeUser().items.find((x) => x.id === id);
+      if (it) {
+        if (!it.paid) {
+          openAddPaymentSheet(it.clinicId, it.id);
+        } else {
+          it.paid = false;
+          saveState();
+          renderAll();
+          showToast(`Unchecked ${it.title}`);
+        }
+      }
+      return;
+    }
+
+    const cFilter = e.target.closest("[data-cfilter]");
+    if (cFilter) {
+      const wrap = cFilter.closest("[data-clinic-chips]");
+      const cid = wrap.getAttribute("data-clinic-chips");
+      clinicFilters[cid] = cFilter.getAttribute("data-cfilter");
+      renderClinicsView();
+      return;
+    }
+
+    const hFilter = e.target.closest("[data-hfilter]");
+    if (hFilter) {
+      historyFilter = hFilter.getAttribute("data-hfilter");
+      document.querySelectorAll("[data-hfilter]").forEach((c) => c.classList.remove("active"));
+      hFilter.classList.add("active");
+      renderHistory();
+      return;
+    }
+
+    const themeBtn = e.target.closest("[data-theme-val]");
+    if (themeBtn) {
+      applyTheme(themeBtn.getAttribute("data-theme-val"));
+      return;
+    }
+
+    const pickThemeBtn = e.target.closest("[data-pick-theme]");
+    if (pickThemeBtn) {
+      applyTheme(pickThemeBtn.getAttribute("data-pick-theme"));
+      closeSheet();
+      return;
+    }
+  });
+
+  function requireUnlocked(action) {
+    const u = activeUser();
+    if (isUserLocked(u)) {
+      openUnlockUserSheet(u.id, () => {
+        renderAll();
+        if (action) action();
+      });
+      return;
+    }
+    if (action) action();
+  }
+
+  document.getElementById("userPill").addEventListener("click", openUsersSheet);
+  document.getElementById("btnAddUserSettings").addEventListener("click", openAddUserSheet);
+  document.getElementById("btnAddClinicSettings").addEventListener("click", () => requireUnlocked(openAddClinicSheet));
+  document.getElementById("themeBtn").addEventListener("click", openThemeSheet);
+  document.getElementById("btnQuickPay").addEventListener("click", () => requireUnlocked(() => openAddPaymentSheet(null, null)));
+  document.getElementById("btnAddItemHome").addEventListener("click", () => requireUnlocked(() => openEditItemSheet(null, activeUser().clinics[0].id)));
+  document.getElementById("sheetClose").addEventListener("click", closeSheet);
+  document.getElementById("sheetBackdrop").addEventListener("click", (e) => {
+    if (e.target.id === "sheetBackdrop") closeSheet();
+  });
+
+  document.getElementById("historySearch").addEventListener("input", (e) => {
+    historyQuery = e.target.value;
+    renderHistory();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    const next = getLang() === "ar" ? "en" : "ar";
+    document.documentElement.setAttribute("lang", next);
+    document.documentElement.setAttribute("dir", next === "ar" ? "rtl" : "ltr");
+    localStorage.setItem(LANG_KEY, JSON.stringify(next));
+    renderAll();
+    switchTab(currentTab);
+  });
+
+  document.getElementById("btnExport").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `clinic-pay-backup-${todayIso()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Backup exported");
+  });
+
+  document.getElementById("importFile").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed && Array.isArray(parsed.users) && parsed.users.length) {
+          if (!parsed.users.some((u) => u.id === parsed.activeUserId)) {
+            parsed.activeUserId = parsed.users[0].id;
+          }
+          saveState(parsed);
+          renderAll();
+          showToast("Backup restored");
+        } else if (parsed && Array.isArray(parsed.clinics) && Array.isArray(parsed.items)) {
+          const u = activeUser();
+          u.clinics = parsed.clinics;
+          u.items = parsed.items;
+          saveState();
+          renderAll();
+          showToast("Backup restored to active user");
+        } else {
+          alert("Invalid backup file.");
+        }
+      } catch (err) {
+        alert("Could not parse JSON file.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("btnResetSeed").addEventListener("click", () => {
+    const u = activeUser();
+    if (confirm(`Reset all clinics & payments for "${u.name}" back to the original Blank_12.numbers sheet?`)) {
+      const seed = buildSeedData();
+      u.clinics = seed.clinics;
+      u.items = seed.items.map((x) => ({ ...x, id: `${u.id}-${x.id}` }));
+      saveState();
+      renderAll();
+      showToast("Reset to original sheet");
+    }
+  });
+
+  // iOS Home Screen banner
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (!isStandalone && !localStorage.getItem(IOS_DISMISS_KEY)) {
+    document.getElementById("iosBanner").hidden = false;
+  }
+  document.getElementById("dismissIosBanner").addEventListener("click", () => {
+    localStorage.setItem(IOS_DISMISS_KEY, "1");
+    document.getElementById("iosBanner").hidden = true;
+  });
+
+  // Register Service Worker for 100% Offline iPhone PWA
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  applyTheme(document.documentElement.getAttribute("data-theme") || "velvet");
+  renderAll();
+  switchTab("home");
+})();
+</script>
+</body>
+</html>
