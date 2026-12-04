@@ -1,4 +1,4 @@
-const CACHE_NAME = "clinic-pay-offline-v9";
+const CACHE_NAME = "clinic-pay-offline-v10";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,7 +6,8 @@ const ASSETS = [
   "./icons/apple-touch-icon-180.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/icon-512-maskable.png"
+  "./icons/icon-512-maskable.png",
+  "./icons/360-clinic.png"
 ];
 
 self.addEventListener("install", (event) => {

@@ -309,6 +309,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .clinic-card.jazibya, .clinic-card.cyan { border-top: 4px solid #38bdf8; }
 .clinic-card.rose { border-top: 4px solid var(--primary); }
 .clinic-card.green { border-top: 4px solid var(--green); }
+.clinic-ico {
+  width: 44px; height: 44px; border-radius: 12px; object-fit: contain;
+  background: #ffffff; padding: 3px; border: 1.5px solid var(--border); flex: none;
+}
+.clinic-ico-sm {
+  width: 22px; height: 22px; border-radius: 6px; object-fit: contain;
+  background: #ffffff; padding: 1px; vertical-align: middle; margin-inline-end: 6px;
+}
 
 .inst-row {
   display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 11px; align-items: center;
@@ -1458,6 +1466,13 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
     return "#38bdf8";
   }
 
+  function clinicIconSrc(clinic) {
+    if (!clinic) return "";
+    if (clinic.icon) return clinic.icon;
+    if (clinic.id === "c360") return "./icons/360-clinic.png";
+    return "";
+  }
+
   function resetClinicBuiltIn(clinicId) {
     const u = activeUser();
     const clinic = u.clinics.find((c) => c.id === clinicId);
@@ -1525,12 +1540,16 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
       const pct = Math.round((paidCount / totalCount) * 100);
       const nextUnpaid = items.find((x) => !x.paid && (Number(x.amount) > 0 || x.kind === "installment"));
 
+      const ico = clinicIconSrc(c);
       return `
         <div class="clinic-card ${esc(c.colorClass)}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div>
-              <h3 style="font-size:18px;">${esc(c.name)}</h3>
-              <small class="muted">${fmtMoney(c.defaultAmount, c.currency)} / Quarter</small>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              ${ico ? `<img src="${esc(ico)}" alt="${esc(c.name)}" class="clinic-ico" />` : ""}
+              <div style="min-width:0;">
+                <h3 style="font-size:18px;">${esc(c.name)}</h3>
+                <small class="muted">${fmtMoney(c.defaultAmount, c.currency)} / Quarter</small>
+              </div>
             </div>
             <span class="badge ${clinicBadgeClass(c)}">${paidCount}/${totalCount} ${t("paidCount")}</span>
           </div>
@@ -1648,20 +1667,25 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
     const insts = items.filter((x) => x.kind === "installment");
     const maint = items.filter((x) => x.kind === "maintenance");
     const isBuiltIn = clinic.id === "c360" || clinic.id === "jazibya";
+    const clinicIco = clinicIconSrc(clinic);
 
     container.innerHTML = `
       <div class="chips">
-        ${u.clinics.map((c) => `
-          <button type="button" class="chip ${c.id === clinicId ? "active" : ""}" data-select-clinic="${esc(c.id)}">${esc(c.name)}</button>
-        `).join("")}
+        ${u.clinics.map((c) => {
+          const ci = clinicIconSrc(c);
+          return `<button type="button" class="chip ${c.id === clinicId ? "active" : ""}" data-select-clinic="${esc(c.id)}">${ci ? `<img src="${esc(ci)}" alt="" class="clinic-ico-sm" />` : ""}${esc(c.name)}</button>`;
+        }).join("")}
         <button type="button" class="chip" data-open-add-clinic style="border-style:dashed;color:var(--primary);">${esc(t("addShop"))}</button>
       </div>
 
       <div class="card stack-sm" style="border-top: 4px solid ${clinicBorderColor(clinic)};">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div>
-            <h2 style="font-size:20px;">${esc(clinic.name)}</h2>
-            <small class="muted">Quarterly: ${fmtMoney(clinic.defaultAmount, clinic.currency)} (every ${clinic.quarterMonths || 3} months)</small>
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${clinicIco ? `<img src="${esc(clinicIco)}" alt="${esc(clinic.name)}" class="clinic-ico" />` : ""}
+            <div style="min-width:0;">
+              <h2 style="font-size:20px;">${esc(clinic.name)}</h2>
+              <small class="muted">Quarterly: ${fmtMoney(clinic.defaultAmount, clinic.currency)} (every ${clinic.quarterMonths || 3} months)</small>
+            </div>
           </div>
           <button type="button" class="btn btn-sm" data-edit-clinic="${esc(clinic.id)}">${t("edit")}</button>
         </div>
@@ -1784,15 +1808,21 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
     if (isUserLocked(u)) {
       list.innerHTML = `<div class="muted" style="font-size:13.5px;">🔒 Unlock ${esc(u.name)} to view or edit clinic defaults.</div>`;
     } else {
-      list.innerHTML = u.clinics.map((c) => `
+      list.innerHTML = u.clinics.map((c) => {
+        const ci = clinicIconSrc(c);
+        return `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);">
-          <div>
-            <b>${esc(c.name)}</b>
-            <div class="muted" style="font-size:12.5px;">Default: ${fmtMoney(c.defaultAmount, c.currency)} / ${c.quarterMonths || 3} mo</div>
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${ci ? `<img src="${esc(ci)}" alt="" class="clinic-ico" style="width:36px;height:36px;border-radius:10px;" />` : ""}
+            <div style="min-width:0;">
+              <b>${esc(c.name)}</b>
+              <div class="muted" style="font-size:12.5px;">Default: ${fmtMoney(c.defaultAmount, c.currency)} / ${c.quarterMonths || 3} mo</div>
+            </div>
           </div>
           <button type="button" class="btn btn-sm" data-edit-clinic="${esc(c.id)}">${t("edit")}</button>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
   }
 
