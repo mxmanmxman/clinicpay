@@ -606,6 +606,41 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
             <div id="usersSettingsList" class="stack-sm"></div>
           </div>
 
+          <div class="card stack-sm" id="brotherNotifyCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h3 data-i18n="brotherNotifyTitle">🔔 Brother Phone Pop-Up (Ahmed Atta)</h3>
+              <span class="badge badge-emerald" id="bnStatusBadge">Active</span>
+            </div>
+            <p class="lead" data-i18n="brotherNotifyDesc">Automatically send an instant pop-up notification to Ahmed Atta's phone whenever you mark an installment as paid.</p>
+            <label class="check-toggle">
+              <span data-i18n="bnAutoToggle">Auto-notify brother when installment is paid</span>
+              <input type="checkbox" id="bnEnabled" checked />
+            </label>
+            <div class="field-row">
+              <div class="field">
+                <label data-i18n="bnRecipientLabel">Brother Name</label>
+                <input type="text" id="bnRecipient" value="Ahmed Atta" placeholder="Ahmed Atta" />
+              </div>
+              <div class="field">
+                <label data-i18n="bnWhatsappLabel">WhatsApp # (optional backup)</label>
+                <input type="text" inputmode="tel" id="bnWhatsapp" placeholder="e.g. 2010xxxxxxxx" />
+              </div>
+            </div>
+            <div class="field">
+              <label data-i18n="bnTopicLabel">Private Notification Channel (for ntfy app)</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input type="text" id="bnTopic" style="flex:1;min-width:170px;" placeholder="clinicpay-ahmed-atta-..." />
+                <button type="button" class="btn btn-sm" id="bnCopyTopic" data-i18n="bnCopyBtn">Copy</button>
+                <button type="button" class="btn btn-sm" id="bnNewTopic" data-i18n="bnNewBtn">New</button>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="bnTestBtn" data-i18n="bnTestBtn">🔔 Send Test Pop-Up</button>
+              <button type="button" class="btn btn-green" id="bnShareSetupBtn" data-i18n="bnShareSetupBtn">💬 Send Setup to Ahmed</button>
+            </div>
+            <div style="padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:12.5px;color:var(--text-2);line-height:1.55;" id="bnSetupGuide"></div>
+          </div>
+
           <div class="card stack-sm">
             <h3 data-i18n="themeTitle">Theme Mode (Velvet / Dark / White)</h3>
             <div class="seg" id="themeSeg">
@@ -666,6 +701,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   const THEME_KEY = "clinicpay.theme";
   const LANG_KEY = "clinicpay.lang";
   const IOS_DISMISS_KEY = "clinicpay.ios_dismissed";
+  const BROTHER_NOTIFY_KEY = "clinicpay.brother_notify.v1";
+  const BROTHER_QUEUE_KEY = "clinicpay.brother_queue.v1";
 
   const I18N = {
     en: {
@@ -715,7 +752,17 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
       addUser: "+ Add New User",
       switchUser: "Switch",
       defaultUserTag: "Default",
-      activeTag: "Active"
+      activeTag: "Active",
+      brotherNotifyTitle: "🔔 Brother Phone Pop-Up (Ahmed Atta)",
+      brotherNotifyDesc: "Automatically send an instant pop-up notification to Ahmed Atta's phone whenever you mark an installment as paid.",
+      bnAutoToggle: "Auto-notify brother when installment is paid",
+      bnRecipientLabel: "Brother Name",
+      bnWhatsappLabel: "WhatsApp # (optional backup)",
+      bnTopicLabel: "Private Notification Channel (for ntfy app)",
+      bnCopyBtn: "Copy",
+      bnNewBtn: "New",
+      bnTestBtn: "🔔 Send Test Pop-Up",
+      bnShareSetupBtn: "💬 Send Setup to Ahmed"
     },
     ar: {
       appName: "مدفوعات العيادات",
@@ -764,9 +811,203 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
       addUser: "+ إضافة مستخدم",
       switchUser: "تبديل",
       defaultUserTag: "الأساسي",
-      activeTag: "النشط"
+      activeTag: "النشط",
+      brotherNotifyTitle: "🔔 إشعار فوري لهاتف الأخ (أحمد عطا)",
+      brotherNotifyDesc: "إرسال إشعار منبثق تلقائياً إلى هاتف أحمد عطا فور تسجيل سداد أي قسط.",
+      bnAutoToggle: "إشعار أخي تلقائياً عند سداد أي قسط",
+      bnRecipientLabel: "اسم الأخ",
+      bnWhatsappLabel: "رقم واتساب (احتياطي اختياري)",
+      bnTopicLabel: "قناة الإشعارات الخاصة (لتطبيق ntfy)",
+      bnCopyBtn: "نسخ",
+      bnNewBtn: "جديد",
+      bnTestBtn: "🔔 إرسال إشعار تجريبي",
+      bnShareSetupBtn: "💬 إرسال الإعداد لأحمد"
     }
   };
+
+  function sanitizeTopic(val) {
+    return String(val || "").trim().replace(/[^a-zA-Z0-9_-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 64);
+  }
+
+  function generateBrotherTopic() {
+    const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return `clinicpay-ahmed-atta-${code}`;
+  }
+
+  function loadBrotherNotify() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BROTHER_NOTIFY_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (!raw.topic) raw.topic = generateBrotherTopic();
+        return {
+          enabled: raw.enabled !== false,
+          recipientName: raw.recipientName || "Ahmed Atta",
+          topic: sanitizeTopic(raw.topic) || generateBrotherTopic(),
+          whatsapp: String(raw.whatsapp || "").trim()
+        };
+      }
+    } catch (e) {}
+    const fresh = {
+      enabled: true,
+      recipientName: "Ahmed Atta",
+      topic: generateBrotherTopic(),
+      whatsapp: ""
+    };
+    try { localStorage.setItem(BROTHER_NOTIFY_KEY, JSON.stringify(fresh)); } catch (e) {}
+    return fresh;
+  }
+
+  function saveBrotherNotify(cfg) {
+    const clean = {
+      enabled: !!cfg.enabled,
+      recipientName: String(cfg.recipientName || "Ahmed Atta").trim() || "Ahmed Atta",
+      topic: sanitizeTopic(cfg.topic) || generateBrotherTopic(),
+      whatsapp: String(cfg.whatsapp || "").trim()
+    };
+    try { localStorage.setItem(BROTHER_NOTIFY_KEY, JSON.stringify(clean)); } catch (e) {}
+    return clean;
+  }
+
+  function loadBrotherQueue() {
+    try {
+      const q = JSON.parse(localStorage.getItem(BROTHER_QUEUE_KEY) || "[]");
+      return Array.isArray(q) ? q : [];
+    } catch (e) { return []; }
+  }
+
+  function saveBrotherQueue(q) {
+    try { localStorage.setItem(BROTHER_QUEUE_KEY, JSON.stringify(q.slice(-20))); } catch (e) {}
+  }
+
+  async function sendNtfyPush(payload) {
+    const topic = sanitizeTopic(payload.topic);
+    if (!topic) return { ok: false, reason: "no_topic" };
+    try {
+      const res = await fetch("https://ntfy.sh/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic,
+          title: payload.title,
+          message: payload.message,
+          priority: payload.priority || 4,
+          tags: payload.tags || ["white_check_mark", "moneybag"]
+        })
+      });
+      return { ok: res.ok, status: res.status };
+    } catch (err) {
+      return { ok: false, reason: "network" };
+    }
+  }
+
+  async function notifyBrotherPayment(clinicName, item, payerName, forceSend) {
+    const cfg = loadBrotherNotify();
+    if ((!cfg.enabled && !forceSend) || !cfg.topic) return { skipped: true };
+    const isAr = getLang() === "ar";
+    const amtText = fmtMoney(item.amount, item.currency);
+    const paidDate = item.paidDate || todayIso();
+    const title = isAr
+      ? `✅ تم سداد قسط — ${clinicName}`
+      : `✅ Installment Paid — ${clinicName}`;
+    const lines = isAr
+      ? [
+          `${item.title} (${amtText})`,
+          `تاريخ السداد: ${paidDate}`,
+          `بواسطة: ${payerName}`
+        ]
+      : [
+          `${item.title} — ${amtText}`,
+          `Paid Date: ${paidDate}`,
+          `Paid By: ${payerName}`
+        ];
+    if (item.note) lines.push((isAr ? "ملاحظة: " : "Note: ") + item.note);
+
+    const payload = {
+      topic: cfg.topic,
+      title,
+      message: lines.join("\n"),
+      priority: 4,
+      tags: ["white_check_mark", "moneybag"],
+      createdAt: Date.now()
+    };
+
+    const res = await sendNtfyPush(payload);
+    if (res.ok) {
+      showToast(isAr
+        ? `🔔 تم إرسال إشعار السداد إلى ${cfg.recipientName}`
+        : `🔔 Pop-up sent to ${cfg.recipientName}'s phone!`);
+      return { ok: true };
+    }
+    const q = loadBrotherQueue();
+    q.push(payload);
+    saveBrotherQueue(q);
+    renderBrotherNotifySettings();
+    showToast(isAr
+      ? `أوفلاين: سيتم إرسال الإشعار إلى ${cfg.recipientName} عند عودة الإنترنت`
+      : `Offline: notification queued for ${cfg.recipientName}`);
+    return { ok: false, queued: true };
+  }
+
+  async function flushBrotherNotifyQueue() {
+    if (!navigator.onLine) return;
+    const q = loadBrotherQueue();
+    if (!q.length) return;
+    const remaining = [];
+    let sentCount = 0;
+    for (const payload of q) {
+      const res = await sendNtfyPush(payload);
+      if (res.ok) sentCount++;
+      else remaining.push(payload);
+    }
+    saveBrotherQueue(remaining);
+    if (sentCount > 0) {
+      const cfg = loadBrotherNotify();
+      renderBrotherNotifySettings();
+      showToast(`🔔 Sent ${sentCount} queued notification(s) to ${cfg.recipientName}`);
+    }
+  }
+
+  function buildAhmedSetupText(cfg) {
+    if (getLang() === "ar") {
+      return `مرحباً ${cfg.recipientName} 👋\nلتصلك إشعارات منبثقة فورية عند سداد أي قسط في Clinic Pay:\n1) نزّل تطبيق "ntfy" المجاني من App Store أو Google Play (بدون تسجيل حساب).\n2) افتح التطبيق واضغط (+) واشترك في هذه القناة:\n${cfg.topic}\n3) فعّل الإشعارات — سيصلك إشعار فوري فور سداد أي قسط ✅`;
+    }
+    return `Hi ${cfg.recipientName} 👋\nTo receive instant pop-up notifications when an installment is paid in Clinic Pay:\n1) Install the free "ntfy" app from App Store or Google Play (no account needed).\n2) Open ntfy → tap (+) → Subscribe to this channel:\n${cfg.topic}\n3) Allow notifications — you'll get an instant "Installment Paid" pop-up every time a payment is recorded ✅`;
+  }
+
+  function renderBrotherNotifySettings() {
+    const cfg = loadBrotherNotify();
+    const q = loadBrotherQueue();
+    const enEl = document.getElementById("bnEnabled");
+    const recEl = document.getElementById("bnRecipient");
+    const waEl = document.getElementById("bnWhatsapp");
+    const topEl = document.getElementById("bnTopic");
+    const badgeEl = document.getElementById("bnStatusBadge");
+    const guideEl = document.getElementById("bnSetupGuide");
+    if (!enEl || !topEl) return;
+    enEl.checked = cfg.enabled;
+    if (document.activeElement !== recEl) recEl.value = cfg.recipientName;
+    if (document.activeElement !== waEl) waEl.value = cfg.whatsapp;
+    if (document.activeElement !== topEl) topEl.value = cfg.topic;
+    if (badgeEl) {
+      if (q.length) {
+        badgeEl.className = "badge badge-amber";
+        badgeEl.textContent = `Queued (${q.length})`;
+      } else if (cfg.enabled && cfg.topic) {
+        badgeEl.className = "badge badge-emerald";
+        badgeEl.textContent = getLang() === "ar" ? "مُفعّل" : "Active";
+      } else {
+        badgeEl.className = "badge";
+        badgeEl.textContent = getLang() === "ar" ? "متوقف" : "Off";
+      }
+    }
+    if (guideEl) {
+      guideEl.innerHTML = getLang() === "ar"
+        ? `<b>خطوات التفعيل على هاتف ${esc(cfg.recipientName)} (آيفون أو أندرويد — مجاناً):</b><br>1) تثبيت تطبيق <b>ntfy</b> المجاني (من App Store أو Google Play بدون حساب).<br>2) فتح التطبيق → الضغط على <b>+</b> → إدخال القناة: <code style="font-family:var(--font-mono);color:var(--primary);font-weight:700;">${esc(cfg.topic)}</code> ثم الاشتراك.<br>3) السماح بالإشعارات، ثم اضغط <b>إرسال إشعار تجريبي</b> بالأعلى للتجربة فوراً.`
+        : `<b>30-Second Setup on ${esc(cfg.recipientName)}'s Phone (iPhone or Android — Free):</b><br>1) Install the free <b>ntfy</b> app (App Store or Google Play — no signup needed).<br>2) Open <b>ntfy</b> → tap <b>+</b> → paste channel: <code style="font-family:var(--font-mono);color:var(--primary);font-weight:700;">${esc(cfg.topic)}</code> → tap <b>Subscribe</b>.<br>3) Allow notifications, then tap <b>Send Test Pop-Up</b> above to verify!`;
+    }
+  }
 
   function addDaysIso(iso, days) {
     const base = iso || todayIso();
@@ -1825,6 +2066,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
       `;
       }).join("");
     }
+    renderBrotherNotifySettings();
   }
 
   function renderUserPill() {
@@ -2165,6 +2407,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
           <input type="checkbox" id="paySyncOthers" checked />
         </label>
       ` : ""}
+      ${(() => {
+        const bn = loadBrotherNotify();
+        return `
+          <label class="check-toggle">
+            <span>🔔 Send pop-up notification to ${esc(bn.recipientName)}'s phone</span>
+            <input type="checkbox" id="payNotifyBrother" ${bn.enabled ? "checked" : ""} />
+          </label>
+        `;
+      })()}
       <button class="btn btn-primary btn-block" id="paySaveBtn" type="button">✓ Save Payment &amp; Check Installment</button>
     `);
 
@@ -2228,7 +2479,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 
       const syncOthersEl = document.getElementById("paySyncOthers");
       const shouldSync = syncOthersEl ? syncOthersEl.checked : false;
+      const notifyBroEl = document.getElementById("payNotifyBrother");
+      const shouldNotifyBrother = checked && notifyBroEl && notifyBroEl.checked;
       let synced = [];
+      let paidItemForNotify = null;
 
       if (tid === "__new__") {
         const insts = getClinicItems(cid).filter((x) => x.kind === "installment");
@@ -2249,6 +2503,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
         };
         u.items.push(created);
         moveAndRenumberInstallment(cid, created.id, num);
+        paidItemForNotify = created;
         if (shouldSync) {
           synced = syncNewItemToOtherUsers(u, created);
         }
@@ -2260,6 +2515,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
           it.paid = checked;
           it.paidDate = checked ? paidDate : "";
           it.note = note;
+          paidItemForNotify = it;
           if (shouldSync) {
             synced = syncPaymentToOtherUsers(u, it, {
               amount,
@@ -2276,6 +2532,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
       renderAll();
       const baseMsg = checked ? `Checked paid (${paidDate})` : "Saved";
       showToast(synced.length ? `${baseMsg} • Synced to ${synced.join(", ")}` : baseMsg);
+      if (shouldNotifyBrother && paidItemForNotify) {
+        const cl = u.clinics.find((c) => c.id === cid);
+        notifyBrotherPayment(cl ? cl.name : "Clinic Pay", paidItemForNotify, u.name, true);
+      }
     });
   }
 
@@ -2436,6 +2696,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
         titleVal = kind === "deposit" ? "Down payment" : "Maintenance";
       }
 
+      const wasPaid = !isNew && !!item.paid;
       const updated = {
         id: item.id,
         clinicId: targetClinicId,
@@ -2479,6 +2740,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
       closeSheet();
       renderAll();
       showToast(synced.length ? `Saved & synced to ${synced.join(", ")}` : "Saved & ordered");
+      if (updated.paid && !wasPaid) {
+        const cl = u.clinics.find((c) => c.id === updated.clinicId);
+        notifyBrotherPayment(cl ? cl.name : "Clinic Pay", updated, u.name, false);
+      }
     });
 
     const delBtn = document.getElementById("edDelBtn");
@@ -3028,6 +3293,82 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
     document.getElementById("iosBanner").hidden = true;
   });
 
+  // Brother Push Notification (Ahmed Atta) settings bindings
+  function syncBrotherSettingsFromInputs() {
+    const cur = loadBrotherNotify();
+    saveBrotherNotify({
+      enabled: document.getElementById("bnEnabled").checked,
+      recipientName: document.getElementById("bnRecipient").value,
+      whatsapp: document.getElementById("bnWhatsapp").value,
+      topic: document.getElementById("bnTopic").value || cur.topic
+    });
+    renderBrotherNotifySettings();
+  }
+  document.getElementById("bnEnabled").addEventListener("change", syncBrotherSettingsFromInputs);
+  document.getElementById("bnRecipient").addEventListener("change", syncBrotherSettingsFromInputs);
+  document.getElementById("bnWhatsapp").addEventListener("change", syncBrotherSettingsFromInputs);
+  document.getElementById("bnTopic").addEventListener("change", syncBrotherSettingsFromInputs);
+
+  document.getElementById("bnCopyTopic").addEventListener("click", () => {
+    const cfg = loadBrotherNotify();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cfg.topic).then(() => showToast("Channel copied: " + cfg.topic)).catch(() => {
+        prompt("Copy channel:", cfg.topic);
+      });
+    } else {
+      prompt("Copy channel:", cfg.topic);
+    }
+  });
+
+  document.getElementById("bnNewTopic").addEventListener("click", () => {
+    const cfg = loadBrotherNotify();
+    cfg.topic = generateBrotherTopic();
+    saveBrotherNotify(cfg);
+    renderBrotherNotifySettings();
+    showToast("New private channel generated");
+  });
+
+  document.getElementById("bnTestBtn").addEventListener("click", async () => {
+    syncBrotherSettingsFromInputs();
+    const cfg = loadBrotherNotify();
+    const isAr = getLang() === "ar";
+    showToast(isAr ? "جاري إرسال إشعار تجريبي..." : "Sending test pop-up...");
+    const res = await sendNtfyPush({
+      topic: cfg.topic,
+      title: isAr ? "✅ تجربة إشعار — Clinic Pay" : "✅ Test Pop-Up — Clinic Pay",
+      message: isAr
+        ? `تم الربط بنجاح! سيصلك إشعار فوري يا ${cfg.recipientName} عند سداد أي قسط.`
+        : `Connected! ${cfg.recipientName} will now receive an instant pop-up whenever an installment is paid.`,
+      priority: 4,
+      tags: ["bell", "white_check_mark"]
+    });
+    if (res.ok) {
+      showToast(isAr ? `🔔 تم إرسال الإشعار التجريبي إلى ${cfg.recipientName}!` : `🔔 Test pop-up sent to ${cfg.recipientName}!`);
+    } else {
+      showToast(isAr ? "تعذر الإرسال — تأكد من الاتصال بالإنترنت" : "Could not send — check internet connection");
+    }
+  });
+
+  document.getElementById("bnShareSetupBtn").addEventListener("click", () => {
+    syncBrotherSettingsFromInputs();
+    const cfg = loadBrotherNotify();
+    const msg = buildAhmedSetupText(cfg);
+    const waClean = cfg.whatsapp.replace(/[^\d]/g, "");
+    if (waClean) {
+      window.open(`https://wa.me/${waClean}?text=${encodeURIComponent(msg)}`, "_blank");
+      return;
+    }
+    if (navigator.share) {
+      navigator.share({ title: "Clinic Pay Notification Setup", text: msg }).catch(() => {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(() => showToast("Setup message copied — paste in WhatsApp to Ahmed!"));
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+  });
+
+  window.addEventListener("online", flushBrotherNotifyQueue);
+
   // Register Service Worker for 100% Offline iPhone PWA
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -3038,6 +3379,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   applyTheme(document.documentElement.getAttribute("data-theme") || "velvet");
   renderAll();
   switchTab("home");
+  flushBrotherNotifyQueue();
 })();
 </script>
 </body>
