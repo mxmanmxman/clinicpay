@@ -1,12 +1,12 @@
-const CACHE_NAME = "clinic-pay-offline-v11";
+const CACHE_NAME = "clinic-pay-offline-v12";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.webmanifest",
-  "./icons/apple-touch-icon-180.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-512-maskable.png",
+  "./manifest.webmanifest?v=2",
+  "./icons/apple-touch-icon-180.png?v=2",
+  "./icons/icon-192.png?v=2",
+  "./icons/icon-512.png?v=2",
+  "./icons/icon-512-maskable.png?v=2",
   "./icons/360-clinic.png"
 ];
 
@@ -26,24 +26,30 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) {
-        // Refresh in background if online
-        fetch(event.request)
-          .then((res) => {
-            if (res && res.ok) {
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, res.clone()));
-            }
-          })
-          .catch(() => {});
-        return cached;
-      }
-      return fetch(event.request)
+  const req = event.request;
+  const isDoc = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
+  if (isDoc) {
+    event.respondWith(
+      fetch(req)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return res;
         })
