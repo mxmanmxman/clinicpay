@@ -1,4 +1,4 @@
-const CACHE_NAME = "clinic-pay-offline-v12";
+const CACHE_NAME = "clinic-pay-offline-v15";
 const ASSETS = [
   "./",
   "./index.html",
